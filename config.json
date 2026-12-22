@@ -1,0 +1,10 @@
+{
+  "season": "auto",
+  "gameTypeId": 2,
+  "strictReports": false,
+  "reports": {
+    "skaters": ["summary", "bios", "faceoffpercentages", "faceoffwins", "goalsForAgainst", "realtime", "penalties", "penaltykill", "penaltyShots", "powerplay", "puckPossessions", "summaryshooting", "percentages", "scoringRates", "scoringpergame", "shootout", "shottype", "timeonice"],
+    "goalies": ["summary", "advanced", "bios", "daysrest", "penaltyShots", "savesByStrength", "shootout", "startedVsRelieved"],
+    "teams": ["summary", "faceoffpercentages", "daysbetweengames", "faceoffwins", "goalsagainstbystrength", "goalsbyperiod", "goalsforbystrength", "leadingtrailing", "realtime", "outshootoutshotby", "penalties", "penaltykill", "penaltykilltime", "powerplay", "powerplaytime", "summaryshooting", "percentages", "scoretrailfirst", "shootout", "shottype", "goalgames"]
+  }
+}
