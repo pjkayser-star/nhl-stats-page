@@ -1,49 +1,59 @@
-#!/usr/bin/env python3
-"""Collect NHL season statistical reports into one static JSON file."""
-import argparse
-from datetime import datetime, timezone
-import json
-import math
-from pathlib import Path
-import re
-import shutil
-import sys
-import time
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, quote
-from urllib.request import Request, urlopen
-
-ROOT = Path(__file__).resolve().parent
-BASE = 'https://api.nhle.com/stats/rest/en'
-GROUPS = {'skaters': 'skater', 'goalies': 'goalie', 'teams': 'team'}
+        for row in skaters.get(report) or []:
+            if row.get('playerId') is not None and row.get('positionCode'):
+                out[row['playerId']] = row['positionCode']
+    return out
 
 
-def season_id(value, now=None):
-    if str(value).lower() == 'auto':
-        now = now or datetime.now(timezone.utc)
-        y = now.year - (now.month < 7)
-        return int(f'{y}{y+1}')
-    s = str(value)
-    if not re.fullmatch(r'\d{8}', s) or int(s[4:]) != int(s[:4]) + 1:
-        raise ValueError('season must be auto or an eight-digit season ID such as 20262027')
-    return int(s)
+def eligible_rows(rows, group, positions, skater_summary):
+    for row in rows or []:
+        if group == 'defensemen' and not is_defense(position_of(row, positions)):
+            continue
+        if not name_of(row) and row.get('playerId') in skater_summary:
+            # Keep original report fields; supply missing descriptive fields.
+            metadata = {k: v for k, v in skater_summary[row['playerId']].items() if k in ('skaterFullName', 'teamAbbrevs', 'teamAbbrev', 'positionCode', 'gamesPlayed')}
+            row = {**metadata, **row}
+        yield row
 
 
-def now_iso():
-    return datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+def rank_rows(rows, key, positions):
+    candidates = [row for row in rows if numeric(row.get(key)) and name_of(row)]
+    ascending = key in LOWEST_FIRST
+    candidates.sort(key=lambda row:(row[key] if ascending else -row[key],
+                                    name_of(row).casefold(), str(row.get('playerId') or row.get('teamId') or '')))
+    leaders = []
+    rank = 0
+    previous = None
+    for i, row in enumerate(candidates[:7]):
+        value = row[key]
+        if i == 0 or value != previous:
+            rank = i+1
+        previous = value
+        item = {'rank': rank, 'name': name_of(row), 'value': value, key: value}
+        for field in ('playerId', 'teamId', 'skaterFullName', 'goalieFullName',
+                      'teamFullName', 'teamAbbrevs', 'teamAbbrev', 'gamesPlayed'):
+            if field in row:
+                item[field] = row[field]
+        position = position_of(row, positions)
+        if position:
+            item['positionCode'] = position
+        leaders.append(item)
+    return leaders
 
 
-def fetch(url):
-    """Retry temporary failures; never retry a permanent 4xx error."""
-    for attempt in range(3):
-        try:
-            req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'NHLStatsFeed/1.0 (authorized stats integration)'})
-            with urlopen(req, timeout=25) as response:
-                payload = json.load(response)
-            return payload
-        except HTTPError as exc:
-            if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
-                detail = exc.read(500).decode('utf-8', errors='replace').strip()
-                raise ValueError(f'HTTP {exc.code}: {detail or exc.reason}') from exc
-            retry_after = exc.headers.get('Retry-After', '')
-            delay = min(60, int(retry_after)) if retry_after.isdigit() else 3 * (attempt + 1)
+def raw_rankings(output):
+    positions = build_positions(output['skaters'])
+    skater_summary = {row['playerId']: row for row in output['skaters'].get('summary') or [] if 'playerId' in row}
+    result = {}
+    for group in ('skaters', 'defensemen', 'goalies', 'teams'):
+        source = output['skaters'] if group == 'defensemen' else output[group]
+        by_report = {}
+        for report, raw in source.items():
+            if raw is None:
+                by_report[report] = None
+                continue
+            # Bios contain descriptions, not season-stat leaderboards.
+            if report == 'bios':
+                by_report[report] = {}
+                continue
+            rows = list(eligible_rows(raw, group, positions, skater_summary))
+            # Discover numeric performance fields from original report rows.
