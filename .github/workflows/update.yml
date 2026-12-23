@@ -19,24 +19,38 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
+    timeout-minutes: 20
 
-      - uses: actions/configure-pages@v5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Generate NHL JSON
-        run: python3 build.py
+        run: |
+          python3 -u -c "import build; build.main()" --output "$GITHUB_WORKSPACE/dist"
 
-      - uses: actions/upload-pages-artifact@v4
+      - name: Verify generated files
+        run: |
+          ls -lah dist/
+          test -s dist/nhl-stats.json
+          test -s dist/index.html
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Publish
         id: deployment
