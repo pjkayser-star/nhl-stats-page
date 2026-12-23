@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>NHL Stats Feed</title>
 
 <style>
@@ -532,6 +533,7 @@ footer a {
 
 <header>
   <div class="header-inner">
+
     <div class="wordmark">
       <span class="symbol">{ }</span>
       NHL Stats Feed
@@ -543,12 +545,14 @@ footer a {
        rel="noopener">
       NHL.com Stats ↗
     </a>
+
   </div>
 </header>
 
 <main>
 
   <section class="intro">
+
     <div>
       <h1>League leaders</h1>
       <p>
@@ -560,15 +564,18 @@ footer a {
     <span class="pill" id="status" role="status">
       Loading feed...
     </span>
+
   </section>
 
   <section class="feed">
+
     <div>
       <h2>JSON endpoint</h2>
       <div class="url" id="url">nhl-stats.json</div>
     </div>
 
     <div class="actions">
+
       <button id="copy">Copy URL</button>
 
       <a class="button primary"
@@ -577,7 +584,9 @@ footer a {
          rel="noopener">
         Open JSON ↗
       </a>
+
     </div>
+
   </section>
 
   <div class="meta">
@@ -710,24 +719,34 @@ const url = new URL(
 
 $('url').textContent = url;
 
+
 $('copy').onclick = async () => {
 
   try {
+
     await navigator.clipboard.writeText(url);
+
     $('copy').textContent = 'Copied!';
+
   } catch {
+
     const range = document.createRange();
+
     range.selectNodeContents($('url'));
 
     const selection = window.getSelection();
+
     selection.removeAllRanges();
     selection.addRange(range);
 
     $('copy').textContent = 'URL selected';
+
   }
 
   setTimeout(() => {
+
     $('copy').textContent = 'Copy URL';
+
   }, 2000);
 
 };
@@ -966,6 +985,7 @@ function el(tag, className, text) {
 function option(value, label) {
 
   const o = el('option', '', label);
+
   o.value = value;
 
   return o;
@@ -976,12 +996,14 @@ function option(value, label) {
 function nameOf(row) {
 
   return String(
+
     row.name ??
     row.skaterFullName ??
     row.goalieFullName ??
     row.teamFullName ??
     row.playerName ??
     ''
+
   );
 
 }
@@ -990,11 +1012,13 @@ function nameOf(row) {
 function teamValue(row) {
 
   return String(
+
     row.teamAbbrevs ??
     row.teamAbbrev ??
     row.teamFullName ??
     row.teamId ??
     ''
+
   );
 
 }
@@ -1003,8 +1027,11 @@ function teamValue(row) {
 function teamTokens(row) {
 
   return teamValue(row)
+
     .split(/[,;]/)
+
     .map(x => x.trim())
+
     .filter(Boolean);
 
 }
@@ -1012,9 +1039,15 @@ function teamTokens(row) {
 
 function positionOf(row) {
 
-  return row.positionCode ||
+  return (
+
+    row.positionCode ||
+
     positions.get(row.playerId) ||
-    '';
+
+    ''
+
+  );
 
 }
 
@@ -1033,7 +1066,9 @@ function isDefense(row) {
     'DEFENCEMAN'
 
   ].includes(
+
     String(positionOf(row)).trim().toUpperCase()
+
   );
 
 }
@@ -1042,6 +1077,7 @@ function isDefense(row) {
 function isNumber(value) {
 
   return typeof value === 'number' &&
+
     Number.isFinite(value);
 
 }
@@ -1049,10 +1085,16 @@ function isNumber(value) {
 
 function isStat(key) {
 
-  return !METADATA.has(key) &&
+  return (
+
+    !METADATA.has(key) &&
+
     !key.toLowerCase().endsWith('id') &&
+
     !/^(draft|birth|height|weight|isrookie|isactive)/i
-      .test(key);
+      .test(key)
+
+  );
 
 }
 
@@ -1060,8 +1102,11 @@ function isStat(key) {
 function label(key) {
 
   return labels[key] ??
+
     key.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+
       .replace(/\bPct\b/g, '%')
+
       .replace(/^./, c => c.toUpperCase());
 
 }
@@ -1076,7 +1121,9 @@ function valueText(key, value) {
   if (ratioKeys.has(key)) {
 
     return (value * 100).toFixed(
+
       key === 'savePct' ? 2 : 1
+
     ) + '%';
 
   }
@@ -1086,12 +1133,15 @@ function valueText(key, value) {
     const seconds = Math.round(value);
 
     return Math.floor(seconds / 60) + ':' +
+
       String(seconds % 60).padStart(2, '0');
 
   }
 
   if (Number.isInteger(value)) {
+
     return nf.format(value);
+
   }
 
   return String(Number(value.toFixed(4)));
@@ -1102,7 +1152,9 @@ function valueText(key, value) {
 function sourceGroup() {
 
   return group === 'defensemen'
+
     ? 'skaters'
+
     : group;
 
 }
@@ -1131,6 +1183,7 @@ function scopedRows(report, team) {
 function sortText(x, y) {
 
   x = String(x).toLowerCase();
+
   y = String(y).toLowerCase();
 
   return x < y ? -1 : x > y ? 1 : 0;
@@ -1145,7 +1198,9 @@ function rank(rows, key) {
   const sorted = rows
 
     .filter(row =>
+
       isNumber(row[key]) && nameOf(row)
+
     )
 
     .slice()
@@ -1153,16 +1208,23 @@ function rank(rows, key) {
     .sort((a, b) =>
 
       (
+
         ascending
+
         ? a[key] - b[key]
+
         : b[key] - a[key]
+
       ) ||
 
       sortText(nameOf(a), nameOf(b)) ||
 
       sortText(
+
         a.playerId ?? a.teamId ?? '',
+
         b.playerId ?? b.teamId ?? ''
+
       )
 
     );
@@ -1173,7 +1235,9 @@ function rank(rows, key) {
   return sorted.slice(0, 7).map((row, i) => {
 
     if (!i || row[key] !== previous) {
+
       place = i + 1;
+
     }
 
     previous = row[key];
@@ -1197,11 +1261,15 @@ function ranksForReport(report, team) {
   const saved = data.rankings?.[group]?.[report];
 
   if (!team && saved && typeof saved === 'object') {
+
     return saved;
+
   }
 
   if (report === 'bios') {
+
     return {};
+
   }
 
   const rows = scopedRows(report, team);
@@ -1213,7 +1281,9 @@ function ranksForReport(report, team) {
       sourceRows(report).flatMap(row =>
 
         Object.keys(row).filter(
+
           key => isStat(key) && isNumber(row[key])
+
         )
 
       )
@@ -1225,7 +1295,9 @@ function ranksForReport(report, team) {
   return Object.fromEntries(
 
     keys.sort().map(
+
       key => [key, rank(rows, key)]
+
     )
 
   );
@@ -1236,7 +1308,9 @@ function ranksForReport(report, team) {
 function overview(team) {
 
   if (!team && data.rankings?.[group]?.overview) {
+
     return data.rankings[group].overview;
+
   }
 
   const output = {};
@@ -1246,7 +1320,9 @@ function overview(team) {
     const leaders = ranksForReport(report, team)[key];
 
     if (leaders !== undefined) {
+
       output[key] = leaders;
+
     }
 
   }
@@ -1259,6 +1335,7 @@ function overview(team) {
 function warn(message) {
 
   $('notice').hidden = !message;
+
   $('notice').textContent = message || '';
 
 }
@@ -1269,6 +1346,7 @@ function updateMeta() {
   const id = String(data.seasonId);
 
   $('season').textContent =
+
     id.slice(0, 4) + '–' + id.slice(6);
 
   $('gameType').textContent = {
@@ -1280,17 +1358,23 @@ function updateMeta() {
   }[data.gameTypeId] || 'Game type ' + data.gameTypeId;
 
   const skaters = data.skaters.summary ?? [];
+
   const goalies = data.goalies.summary ?? [];
 
   $('players').textContent =
+
     nf.format(skaters.length) + ' / ' +
+
     nf.format(goalies.length);
 
   $('defenseCount').textContent =
+
     nf.format(skaters.filter(isDefense).length) +
+
     ' defensemen included';
 
   $('teams').textContent =
+
     nf.format((data.teams.summary ?? []).length);
 
   const date = new Date(data.generatedAtUtc);
@@ -1311,15 +1395,20 @@ function updateMeta() {
   $('updated').title = data.generatedAtUtc;
 
   const statuses = Object.values(
+
     data.reportStatus ?? {}
+
   ).flatMap(report => Object.values(report));
 
   const ok = statuses.filter(report => report.ok).length;
 
   $('coverage').textContent =
+
     ok + ' of ' + statuses.length + ' reports retrieved';
 
-  const stale = Date.now() - date.getTime() > 3 * 3600000;
+  const stale =
+
+    Date.now() - date.getTime() > 3 * 3600000;
 
   $('status').textContent = !data.complete
 
@@ -1345,14 +1434,19 @@ function setGroup(next) {
   tabs.forEach(tab => {
 
     tab.setAttribute(
+
       'aria-selected',
+
       String(tab.dataset.group === group)
+
     );
 
   });
 
   const reports = Object.keys(
+
     data[sourceGroup()] ?? {}
+
   ).filter(key => key !== 'bios');
 
   $('report').replaceChildren(
@@ -1364,14 +1458,21 @@ function setGroup(next) {
     ...reports.map(key =>
 
       option(
+
         key,
+
         (reportNames[key] ?? label(key)) +
 
         (
+
           data[sourceGroup()][key] === null
+
           ? ' (unavailable)'
+
           : ''
+
         )
+
       )
 
     )
@@ -1391,7 +1492,9 @@ function setGroup(next) {
     option('', 'All teams'),
 
     ...[...teamSet].sort().map(team =>
+
       option(team, team)
+
     )
 
   );
@@ -1406,16 +1509,21 @@ function setGroup(next) {
 function card(key, rows) {
 
   const article = el('article', 'leader-card');
+
   const header = el('div', 'leader-header');
 
   header.append(
+
     el('h3', '', label(key))
+
   );
 
   if (LOWEST.has(key)) {
 
     header.append(
+
       el('span', 'direction', 'Lowest')
+
     );
 
   }
@@ -1425,7 +1533,9 @@ function card(key, rows) {
   if (!rows.length) {
 
     article.append(
+
       el('p', 'no-rows', 'No eligible rows')
+
     );
 
     return article;
@@ -1439,9 +1549,13 @@ function card(key, rows) {
     const li = el('li', 'leader-row');
 
     const idx = el(
+
       'span',
+
       'leader-rank',
+
       String(row.rank)
+
     );
 
     const info = el('div', 'leader-identity');
@@ -1457,21 +1571,29 @@ function card(key, rows) {
     if (group === 'teams') {
 
       if (row.gamesPlayed != null) {
+
         details.push(row.gamesPlayed + ' GP');
+
       }
 
     } else {
 
       if (teamValue(row)) {
+
         details.push(teamValue(row));
+
       }
 
       if (positionOf(row)) {
+
         details.push(positionOf(row));
+
       }
 
       if (row.gamesPlayed != null) {
+
         details.push(row.gamesPlayed + ' GP');
+
       }
 
     }
@@ -1481,9 +1603,13 @@ function card(key, rows) {
       info.append(
 
         el(
+
           'span',
+
           'leader-detail',
+
           details.join(' · ')
+
         )
 
       );
@@ -1493,12 +1619,15 @@ function card(key, rows) {
     const value = el(
 
       'span',
+
       'leader-value',
+
       valueText(key, row.value ?? row[key])
 
     );
 
     value.title =
+
       'Raw value: ' + String(row.value ?? row[key]);
 
     li.append(idx, info, value);
@@ -1521,6 +1650,7 @@ function render() {
   }
 
   const report = $('report').value;
+
   const team = $('team').value;
 
   const query = $('search').value.trim().toLowerCase();
@@ -1542,6 +1672,7 @@ function render() {
   const groups = report === 'all'
 
     ? Object.keys(data[sourceGroup()])
+
       .filter(key => key !== 'bios')
 
     : [report];
@@ -1559,13 +1690,17 @@ function render() {
       .filter(([key, rows]) =>
 
         matches(key) &&
+
         Array.isArray(rows) &&
+
         rows.length > 0
 
       );
 
     if (!entries.length) {
+
       continue;
+
     }
 
     const section = el('section', 'leader-section');
@@ -1575,10 +1710,15 @@ function render() {
       section.append(
 
         el(
+
           'h2',
+
           'report-heading',
+
           reportNames[currentReport] ??
+
           label(currentReport)
+
         )
 
       );
@@ -1610,23 +1750,30 @@ function render() {
   if (
 
     report !== 'overview' &&
+
     report !== 'all' &&
+
     data[sourceGroup()]?.[report] === null
 
   ) {
 
     const status =
+
       data.reportStatus?.[sourceGroup()]?.[report];
 
     message =
+
       'This report is unavailable. ' +
+
       (status?.error ?? '');
 
   } else if (!data.complete) {
 
     message =
+
       'Some reports are unavailable. ' +
-      'Check the report menu and reportStatus in the JSON.';
+
+      'Check reportStatus in the JSON.';
 
   }
 
@@ -1637,9 +1784,13 @@ function render() {
     host.append(
 
       el(
+
         'div',
+
         'empty-leaders',
+
         'No leaderboards match your selection.'
+
       )
 
     );
@@ -1654,7 +1805,9 @@ tabs.forEach(tab => {
   tab.onclick = () => {
 
     if (data) {
+
       setGroup(tab.dataset.group);
+
     }
 
   };
@@ -1663,8 +1816,53 @@ tabs.forEach(tab => {
 
 
 $('report').onchange = render;
+
 $('team').onchange = render;
+
 $('search').oninput = render;
+
+
+// NEW: Support the four-category JSON structure.
+// The raw reports are retained for team filtering.
+
+function normalizeFeed(json) {
+
+  if (!json.rawData) {
+
+    return json;
+
+  }
+
+  const rankings = Object.fromEntries(
+
+    [
+
+      'skaters',
+      'defensemen',
+      'goalies',
+      'teams'
+
+    ].map(group => [
+
+      group,
+
+      json[group] ?? {}
+
+    ])
+
+  );
+
+  return {
+
+    ...json,
+
+    ...json.rawData,
+
+    rankings
+
+  };
+
+}
 
 
 fetch(url, { cache: 'no-store' })
@@ -1683,6 +1881,8 @@ fetch(url, { cache: 'no-store' })
 
   .then(json => {
 
+    json = normalizeFeed(json);
+
     if (!json.skaters || !json.goalies || !json.teams) {
 
       throw new Error('Unexpected feed format');
@@ -1698,8 +1898,11 @@ fetch(url, { cache: 'no-store' })
         if (row.playerId != null && row.positionCode) {
 
           positions.set(
+
             row.playerId,
+
             row.positionCode
+
           );
 
         }
@@ -1723,17 +1926,23 @@ fetch(url, { cache: 'no-store' })
     warn(
 
       'Could not load nhl-stats.json (' +
+
       error.message +
-      '). Run the GitHub Actions workflow and check its logs.'
+
+      '). Run the GitHub Actions workflow.'
 
     );
 
     $('leaderboards').replaceChildren(
 
       el(
+
         'div',
+
         'empty-leaders',
+
         'No feed available.'
+
       )
 
     );
