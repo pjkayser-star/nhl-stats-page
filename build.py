@@ -339,9 +339,9 @@ def main():
 
     temp.replace(target)
 
-    shutil.copy2(
-        ROOT / 'site' / 'index.html',
-        args.output / 'index.html'
+   shutil.copy2(
+    ROOT / 'index.html',
+    args.output / 'index.html'
     )
 
     print(
