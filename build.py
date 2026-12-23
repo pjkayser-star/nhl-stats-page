@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Collect NHL statistics and generate top-seven leaderboards."""
 
 import argparse
 from datetime import datetime, timezone
@@ -15,7 +16,6 @@ from urllib.request import Request, urlopen
 
 
 ROOT = Path(__file__).resolve().parent
-
 BASE = 'https://api.nhle.com/stats/rest/en'
 
 GROUPS = {
@@ -35,10 +35,7 @@ def season_id(value, now=None):
     s = str(value)
 
     if not re.fullmatch(r'\d{8}', s) or int(s[4:]) != int(s[:4]) + 1:
-
-        raise ValueError(
-            'season must be auto or an eight-digit season ID'
-        )
+        raise ValueError('Invalid season ID')
 
     return int(s)
 
@@ -65,9 +62,7 @@ def fetch(url):
             )
 
             with urlopen(req, timeout=25) as response:
-                payload = json.load(response)
-
-            return payload
+                return json.load(response)
 
         except HTTPError as exc:
 
@@ -84,9 +79,7 @@ def fetch(url):
                     f'HTTP {exc.code}: {detail or exc.reason}'
                 ) from exc
 
-            retry_after = exc.headers.get(
-                'Retry-After', ''
-            )
+            retry_after = exc.headers.get('Retry-After', '')
 
             delay = (
                 min(60, int(retry_after))
@@ -118,20 +111,13 @@ def read_report(
 ):
 
     if not re.fullmatch(r'[a-zA-Z0-9]+', name):
-
-        raise ValueError(
-            f'Invalid report name: {name}'
-        )
+        raise ValueError(f'Invalid report name: {name}')
 
     rows = []
     page_size = 100
     expected_total = None
 
-    row_id = (
-        'teamId'
-        if group == 'teams'
-        else 'playerId'
-    )
+    row_id = 'teamId' if group == 'teams' else 'playerId'
 
     sort = json.dumps(
         [
@@ -174,18 +160,12 @@ def read_report(
             not isinstance(result, dict)
             or not isinstance(result.get('data'), list)
         ):
-
-            raise ValueError(
-                'Unexpected response: expected a data array'
-            )
+            raise ValueError('Unexpected API response')
 
         page = result['data']
 
         if any(not isinstance(row, dict) for row in page):
-
-            raise ValueError(
-                'Unexpected non-object row'
-            )
+            raise ValueError('Unexpected non-object row')
 
         total = result.get('total')
 
@@ -194,37 +174,22 @@ def read_report(
             or not isinstance(total, int)
             or total < 0
         ):
-
-            raise ValueError(
-                'Missing or invalid total row count'
-            )
+            raise ValueError('Invalid total row count')
 
         if total >= 10000:
-
-            raise ValueError(
-                'Report reached the NHL 10,000-row cap'
-            )
+            raise ValueError('NHL report exceeded the row limit')
 
         if expected_total is None:
             expected_total = total
 
         if total != expected_total:
-
-            raise ValueError(
-                'API total changed during pagination'
-            )
+            raise ValueError('API total changed during pagination')
 
         if len(page) != min(page_size, total - start):
-
-            raise ValueError(
-                f'Unexpected page length at offset {start}'
-            )
+            raise ValueError(f'Unexpected page length at {start}')
 
         if start and page and page == rows[-len(page):]:
-
-            raise ValueError(
-                'Pagination repeated the preceding rows'
-            )
+            raise ValueError('Pagination repeated rows')
 
         rows.extend(page)
 
@@ -234,7 +199,7 @@ def read_report(
     raise ValueError('Too many pages')
 
 
-# Statistics where lower numbers are better.
+# Statistics where lower values are better.
 
 LOWEST_FIRST = {
 
@@ -250,7 +215,7 @@ LOWEST_FIRST = {
 }
 
 
-# Fields that should not be ranked.
+# Exclude metadata fields from rankings.
 
 META_FIELDS = {
 
@@ -282,7 +247,7 @@ META_FIELDS = {
 }
 
 
-# Main overview leaderboard statistics.
+# Main overview statistics for each category.
 
 OVERVIEW = {
 
@@ -366,6 +331,7 @@ def stat_key(key):
         and not key.lower().endswith('id')
 
         and not key.lower().startswith(
+
             (
                 'draft',
                 'birth',
@@ -374,6 +340,7 @@ def stat_key(key):
                 'isrookie',
                 'isactive'
             )
+
         )
 
     )
@@ -464,7 +431,6 @@ def eligible_rows(
             )
 
         ):
-
             continue
 
         if (
@@ -541,17 +507,16 @@ def rank_rows(rows, key, positions):
     )
 
     leaders = []
-
     rank = 0
-
     previous = None
+
+    # Only keep the top seven.
 
     for i, row in enumerate(candidates[:7]):
 
         value = row[key]
 
         if i == 0 or value != previous:
-
             rank = i + 1
 
         previous = value
@@ -579,13 +544,11 @@ def rank_rows(rows, key, positions):
         ):
 
             if field in row:
-
                 item[field] = row[field]
 
         position = position_of(row, positions)
 
         if position:
-
             item['positionCode'] = position
 
         leaders.append(item)
@@ -595,9 +558,7 @@ def rank_rows(rows, key, positions):
 
 def raw_rankings(output):
 
-    positions = build_positions(
-        output['skaters']
-    )
+    positions = build_positions(output['skaters'])
 
     skater_summary = {
 
@@ -637,13 +598,11 @@ def raw_rankings(output):
             if raw is None:
 
                 by_report[report] = None
-
                 continue
 
             if report == 'bios':
 
                 by_report[report] = {}
-
                 continue
 
             rows = list(
@@ -706,7 +665,6 @@ def raw_rankings(output):
             ).get(key)
 
             if leaders is not None:
-
                 overview[key] = leaders
 
         by_report['overview'] = overview
@@ -727,47 +685,30 @@ def collect(
     game_type = int(config['gameTypeId'])
 
     if game_type not in (2, 3):
-
-        raise ValueError(
-            'gameTypeId must be 2 or 3'
-        )
+        raise ValueError('gameTypeId must be 2 or 3')
 
     requested = config['reports']
 
     for group in GROUPS:
 
         if (
-
             group not in requested
-
             or 'summary' not in requested[group]
-
         ):
-
-            raise ValueError(
-                f'{group} must include summary'
-            )
+            raise ValueError(f'{group} must include summary')
 
     output = {
 
         'schemaVersion': 1,
-
         'source': BASE,
-
         'seasonId': season,
-
         'gameTypeId': game_type,
-
         'generatedAtUtc': None,
-
         'complete': True,
-
         'reportStatus': {},
 
         'skaters': {},
-
         'goalies': {},
-
         'teams': {}
 
     }
@@ -804,23 +745,16 @@ def collect(
             ) as exc:
 
                 print(
-
                     f'ERROR {key}: {exc}',
-
                     file=sys.stderr,
-
                     flush=True
-
                 )
 
                 if (
 
                     name == 'summary'
 
-                    or config.get(
-                        'strictReports',
-                        False
-                    )
+                    or config.get('strictReports', False)
 
                 ):
 
@@ -838,9 +772,7 @@ def collect(
                 output['reportStatus'][group][name] = {
 
                     'ok': False,
-
                     'rows': None,
-
                     'error': str(exc)
 
                 }
@@ -852,22 +784,15 @@ def collect(
                 output['reportStatus'][group][name] = {
 
                     'ok': True,
-
                     'rows': len(rows),
-
                     'fetchedAtUtc': now_iso()
 
                 }
 
                 print(
-
                     f'OK {key}: {len(rows)} rows',
-
                     flush=True
-
                 )
-
-    # Generate all top-seven leaderboards.
 
     output['rankings'] = raw_rankings(output)
 
@@ -890,32 +815,100 @@ def collect(
     return output
 
 
+# NEW: Separate all four ranked categories
+# at the top level of the JSON file.
+
+def public_feed(data):
+
+    output = {}
+
+    for group in (
+
+        'skaters',
+        'defensemen',
+        'goalies',
+        'teams'
+
+    ):
+
+        ranks = data['rankings'][group]
+
+        output[group] = {
+
+            'overview': ranks.get('overview', {})
+
+        }
+
+        output[group].update({
+
+            key: value
+
+            for key, value in ranks.items()
+
+            if key != 'overview'
+
+        })
+
+    output.update({
+
+        key: value
+
+        for key, value in data.items()
+
+        if key not in (
+
+            'skaters',
+            'goalies',
+            'teams',
+            'rankings',
+            'schemaVersion'
+
+        )
+
+    })
+
+    output['schemaVersion'] = 2
+
+    # Preserve complete original NHL statistics.
+
+    output['rawData'] = {
+
+        group: data[group]
+
+        for group in (
+
+            'skaters',
+            'goalies',
+            'teams'
+
+        )
+
+    }
+
+    return output
+
+
 def main():
 
-    print('Starting NHL statistics build...', flush=True)
+    print(
+        'Starting NHL statistics build...',
+        flush=True
+    )
 
     parser = argparse.ArgumentParser(
-        description='NHL statistics collector'
+        description=__doc__
     )
 
     parser.add_argument(
-
         '--config',
-
         type=Path,
-
         default=ROOT / 'config.json'
-
     )
 
     parser.add_argument(
-
         '--output',
-
         type=Path,
-
         default=ROOT / 'dist'
-
     )
 
     args = parser.parse_args()
@@ -928,16 +921,13 @@ def main():
 
     )
 
-    data = collect(config)
-
-    # Create the website publishing folder.
+    data = public_feed(
+        collect(config)
+    )
 
     args.output.mkdir(
-
         parents=True,
-
         exist_ok=True
-
     )
 
     target = args.output / 'nhl-stats.json'
@@ -964,13 +954,9 @@ def main():
 
     temp.replace(target)
 
-    # Locate index.html in either the site folder
-    # or the root of the GitHub repository.
-
     html_source = ROOT / 'site' / 'index.html'
 
     if not html_source.exists():
-
         html_source = ROOT / 'index.html'
 
     if not html_source.exists():
