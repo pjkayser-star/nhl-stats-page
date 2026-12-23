@@ -296,7 +296,6 @@ def collect(config, get=fetch, pause=time.sleep):
 
 
 def main():
-
     parser = argparse.ArgumentParser(description=__doc__)
 
     parser.add_argument(
@@ -319,10 +318,7 @@ def main():
 
     data = collect(config)
 
-    args.output.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    args.output.mkdir(parents=True, exist_ok=True)
 
     target = args.output / 'nhl-stats.json'
     temp = target.with_suffix('.tmp')
@@ -339,9 +335,18 @@ def main():
 
     temp.replace(target)
 
-   shutil.copy2(
-    ROOT / 'index.html',
-    args.output / 'index.html'
+    # Find index.html in either location.
+    html_source = ROOT / 'site' / 'index.html'
+
+    if not html_source.exists():
+        html_source = ROOT / 'index.html'
+
+    if not html_source.exists():
+        raise FileNotFoundError('Cannot locate index.html')
+
+    shutil.copy2(
+        html_source,
+        args.output / 'index.html'
     )
 
     print(
