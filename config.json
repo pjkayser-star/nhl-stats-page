@@ -3,8 +3,69 @@
   "gameTypeId": 2,
   "strictReports": false,
   "reports": {
-    "skaters": ["summary", "bios", "faceoffpercentages", "faceoffwins", "goalsForAgainst", "realtime", "penalties", "penaltykill", "penaltyShots", "powerplay", "puckPossessions", "summaryshooting", "percentages", "scoringRates", "scoringpergame", "shootout", "shottype", "timeonice"],
-    "goalies": ["summary", "advanced", "bios", "daysrest", "penaltyShots", "savesByStrength", "shootout", "startedVsRelieved"],
-    "teams": ["summary", "faceoffpercentages", "daysbetweengames", "faceoffwins", "goalsagainstbystrength", "goalsbyperiod", "goalsforbystrength", "leadingtrailing", "realtime", "outshootoutshotby", "penalties", "penaltykill", "penaltykilltime", "powerplay", "powerplaytime", "summaryshooting", "percentages", "scoretrailfirst", "shootout", "shottype", "goalgames"]
-  }
+    "skaters": [
+      "summary",
+      "bios",
+      "goalsForAgainst",
+      "realtime",
+      "penalties",
+      "penaltykill",
+      "penaltyShots",
+      "powerplay",
+      "puckPossessions",
+      "summaryshooting",
+      "percentages",
+      "scoringRates",
+      "scoringpergame",
+      "timeonice"
+    ],
+    "goalies": [
+      "summary",
+      "advanced",
+      "bios",
+      "daysrest",
+      "penaltyShots",
+      "savesByStrength",
+      "startedVsRelieved"
+    ],
+    "teams": [
+      "summary",
+      "daysbetweengames",
+      "goalsagainstbystrength",
+      "goalsbyperiod",
+      "goalsforbystrength",
+      "leadingtrailing",
+      "realtime",
+      "outshootoutshotby",
+      "penalties",
+      "penaltykill",
+      "penaltykilltime",
+      "powerplay",
+      "powerplaytime",
+      "summaryshooting",
+      "percentages",
+      "scoretrailfirst",
+      "goalgames"
+    ]
+  },
+  "excludeReports": [
+    "faceoffpercentages",
+    "faceoffwins",
+    "shootout",
+    "shottype"
+  ],
+  "excludeStats": [
+    "shootingPct",
+    "faceoffWinPct",
+    "penaltyMinutes",
+    "gamesPlayed",
+    "evGoalsAgainst",
+    "penaltyMinutesPerGame",
+    "primaryAssistsPerGame",
+    "secondaryAssistsPerGame",
+    "shotsPerGame",
+    "timeOnIce",
+    "totalPrimaryAssists",
+    "totalSecondaryAssists"
+  ]
 }
