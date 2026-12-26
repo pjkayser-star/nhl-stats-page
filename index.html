@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -9,694 +10,884 @@
 <style>
 
 :root {
-  color-scheme: dark;
-  --navy: #101925;
-  --ink: #e8eff7;
-  --muted: #a7b6c8;
-  --line: #303e4f;
-  --blue: #77bbff;
-  --bg: #0b1119;
-  --white: #15202d;
-  --green: #82e4b4;
-  --amber: #ffcf85;
-  font-family: Inter, system-ui, -apple-system,
-    BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 15px;
+    color-scheme: dark;
+    --navy: #101925;
+    --ink: #e8eff7;
+    --muted: #a7b6c8;
+    --line: #303e4f;
+    --blue: #77bbff;
+    --bg: #0b1119;
+    --white: #15202d;
+    --green: #82e4b4;
+    --amber: #ffcf85;
+
+    font-family: Inter, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    font-size: 15px;
 }
 
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
 }
 
 header {
-  background: var(--navy);
-  color: white;
-  border-bottom: 3px solid #489ce6;
+    background: var(--navy);
+    color: white;
+    border-bottom: 3px solid #489ce6;
 }
 
 .header-inner {
-  max-width: 1440px;
-  margin: auto;
-  padding: 20px 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+    max-width: 1440px;
+    margin: auto;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
 }
 
 .wordmark {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font-size: 17px;
-  font-weight: 750;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: .01em;
 }
 
 .symbol {
-  display: grid;
-  place-items: center;
-  border: 1px solid #91c4e9;
-  border-radius: 7px;
-  width: 34px;
-  height: 34px;
-  color: #a9daff;
-  font: 700 20px monospace;
+    display: grid;
+    place-items: center;
+    border: 1px solid #91c4e9;
+    border-radius: 7px;
+    width: 34px;
+    height: 34px;
+    color: #a9daff;
+    font: 700 20px ui-monospace, monospace;
 }
 
 .source {
-  font-size: 13px;
-  color: #b5c9df;
-  text-decoration: none;
+    font-size: 13px;
+    color: #b5c9df;
+    text-decoration: none;
 }
 
 .source:hover {
-  text-decoration: underline;
+    text-decoration: underline;
 }
 
 main {
-  max-width: 1440px;
-  margin: auto;
-  padding: 32px;
+    max-width: 1440px;
+    margin: auto;
+    padding: 32px;
 }
 
 .intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
-  margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 22px;
 }
 
 h1 {
-  font-size: clamp(25px, 3vw, 34px);
-  margin: 0 0 5px;
-  letter-spacing: -.035em;
+    font-size: clamp(25px, 3vw, 34px);
+    margin: 0 0 5px;
+    letter-spacing: -.035em;
+    line-height: 1.12;
 }
 
 p {
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.5;
 }
 
 .pill {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 650;
-  white-space: nowrap;
-  background: #253344;
-  border-radius: 100px;
-  padding: 8px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 650;
+    white-space: nowrap;
+    background: #253344;
+    border-radius: 100px;
+    padding: 8px 12px;
 }
 
 .pill.good {
-  background: #133829;
-  color: var(--green);
+    color: var(--green);
+    background: #133829;
 }
 
 .pill.warn {
-  background: #3b2b18;
-  color: var(--amber);
+    color: var(--amber);
+    background: #3b2b18;
 }
 
 .feed {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 9px #0003;
 }
 
 .feed > div:first-child {
-  min-width: 0;
-  flex: 1;
+    min-width: 0;
+    flex: 1;
 }
 
 .feed h2 {
-  font-size: 14px;
-  margin: 0 0 10px;
+    font-size: 14px;
+    margin: 0 0 10px;
 }
 
 .url {
-  font: 13px monospace;
-  background: #0c1520;
-  color: #c2e2ff;
-  padding: 11px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  word-break: break-all;
-  user-select: all;
+    font: 13px ui-monospace, SFMono-Regular,
+        Consolas, monospace;
+
+    background: #0c1520;
+    color: #c2e2ff;
+    padding: 11px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    word-break: break-all;
+    user-select: all;
 }
 
 .actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
-.button, button {
-  font: inherit;
-  cursor: pointer;
-  border-radius: 6px;
-  padding: 10px 14px;
-  border: 1px solid #425469;
-  background: #223143;
-  color: var(--ink);
-  font-weight: 650;
-  text-decoration: none;
-  white-space: nowrap;
+.button,
+button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 10px 14px;
+    border: 1px solid #425469;
+    background: #223143;
+    color: var(--ink);
+    font-weight: 650;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
 }
 
 .primary {
-  background: #1968aa;
-  color: white;
-  border-color: #317bc0;
+    background: #1968aa;
+    border-color: #317bc0;
+    color: white;
 }
 
-.button:hover, button:hover {
-  filter: brightness(1.13);
+.button:hover,
+button:hover {
+    filter: brightness(1.13);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: default;
 }
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #77b7e8;
-  outline-offset: 2px;
+    outline: 3px solid #77b7e8;
+    outline-offset: 2px;
 }
 
 .meta {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
 }
 
 .metric {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--white);
-  padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--white);
+    padding: 16px 18px;
+    box-shadow: 0 2px 9px #0003;
 }
 
 .metric label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-  margin-bottom: 7px;
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+    margin-bottom: 7px;
 }
 
 .metric strong {
-  display: block;
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
+    display: block;
+    font-size: 24px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
 }
 
 .metric small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
 }
 
 .metric.updated strong {
-  font-size: 16px;
-  line-height: 1.8;
+    font-size: 16px;
+    letter-spacing: 0;
+    line-height: 1.8;
 }
 
 .panel {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 9px #0003;
 }
 
 .tabs {
-  display: flex;
-  gap: 26px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 22px;
-  overflow-x: auto;
+    display: flex;
+    gap: 26px;
+    border-bottom: 1px solid var(--line);
+    padding: 0 22px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .tabs button {
-  background: transparent;
-  border: none;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  padding: 15px 2px;
-  color: var(--muted);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 15px 2px;
+    color: var(--muted);
 }
 
 .tabs button[aria-selected=true] {
-  color: var(--blue);
-  border-bottom-color: var(--blue);
+    color: var(--blue);
+    border-bottom-color: var(--blue);
 }
 
 .toolbar {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 18px 22px;
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 22px;
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 150px;
 }
 
 .field label {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 650;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 650;
 }
 
 .field input,
 .field select {
-  height: 40px;
-  padding: 0 11px;
-  border: 1px solid #425469;
-  border-radius: 6px;
-  font: inherit;
-  background: #0e1824;
-  color: var(--ink);
-  min-width: 0;
+    height: 40px;
+    padding: 0 11px;
+    max-width: 100%;
+    min-width: 0;
+    border: 1px solid #425469;
+    border-radius: 6px;
+    font: inherit;
+    background: #0e1824;
+    color: var(--ink);
 }
 
 .field input::placeholder {
-  color: #879bb2;
+    color: #879bb2;
 }
 
 .field.search {
-  flex: 1;
-  min-width: 200px;
+    flex: 1;
+    min-width: 200px;
 }
 
 .field.report {
-  flex: 0 1 260px;
+    flex: 0 1 260px;
 }
 
 .field.team {
-  flex: 0 1 160px;
+    flex: 0 1 160px;
 }
 
 .rowcount {
-  font-size: 13px;
-  color: var(--muted);
-  padding: 10px 0;
-  margin-left: auto;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 10px 0 11px;
+    margin-left: auto;
+    white-space: nowrap;
 }
 
 .notice {
-  margin: 0 22px 15px;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: #382819;
-  color: var(--amber);
-  border: 1px solid #695039;
-  font-size: 13px;
+    margin: 0 22px 15px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: #382819;
+    color: var(--amber);
+    border: 1px solid #695039;
+    line-height: 1.5;
+    font-size: 13px;
 }
 
 .notice[hidden] {
-  display: none;
-}
-
-.legend {
-  padding: 0 22px 16px;
-  font-size: 12px;
-  color: var(--muted);
+    display: none;
 }
 
 .leaderboards {
-  padding: 4px 22px 24px;
-  min-height: 220px;
+    padding: 4px 22px 24px;
+    min-height: 220px;
 }
 
 .leader-section + .leader-section {
-  margin-top: 32px;
+    margin-top: 32px;
 }
 
 .report-heading {
-  font-size: 17px;
-  margin: 8px 0 12px;
+    font-size: 17px;
+    margin: 8px 0 12px;
+    letter-spacing: -.015em;
 }
 
 .leader-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
 }
 
 .leader-card {
-  min-width: 0;
-  background: #111b28;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
+    min-width: 0;
+    background: #111b28;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
 }
 
 .leader-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 13px 14px;
-  background: #1d2b3c;
-  border-bottom: 1px solid #303e4f;
-  min-height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 13px 14px;
+    background: #1d2b3c;
+    border-bottom: 1px solid #303e4f;
+    min-height: 49px;
 }
 
 .leader-header h3 {
-  font-size: 14px;
-  font-weight: 750;
-  margin: 0;
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.3;
+    margin: 0;
 }
 
 .direction {
-  font-size: 10px;
-  color: var(--muted);
-  text-transform: uppercase;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .045em;
 }
 
 .leader-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 .leader-row {
-  display: grid;
-  grid-template-columns: 23px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 47px;
-  border-bottom: 1px solid #283647;
-  padding: 7px 14px;
+    display: grid;
+    grid-template-columns: 23px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 47px;
+    border-bottom: 1px solid #283647;
+    padding: 7px 14px;
 }
 
 .leader-row:last-child {
-  border-bottom: 0;
+    border-bottom: 0;
 }
 
 .leader-row:nth-child(even) {
-  background: #152131;
+    background: #152131;
 }
 
 .leader-row:hover {
-  background: #20364b;
+    background: #20364b;
 }
 
 .leader-rank {
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--muted);
-  text-align: center;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    color: var(--muted);
+    text-align: center;
 }
 
 .leader-row:first-child .leader-rank {
-  color: #7fc4ff;
+    color: #7fc4ff;
 }
 
 .leader-identity {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    line-height: 1.2;
 }
 
 .leader-name {
-  font-size: 13px;
-  font-weight: 650;
-  overflow-wrap: anywhere;
+    font-size: 13px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
 }
 
 .leader-detail {
-  font-size: 10px;
-  color: var(--muted);
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.3;
 }
 
 .leader-value {
-  font-size: 15px;
-  font-weight: 750;
-  color: #b6dcff;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+    font-size: 15px;
+    font-weight: 750;
+    color: #b6dcff;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .no-rows,
 .empty-leaders {
-  padding: 24px 14px;
-  color: var(--muted);
-  text-align: center;
+    padding: 24px 14px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.legend {
+    padding: 0 22px 16px;
+    font-size: 12px;
+    color: var(--muted);
 }
 
 footer {
-  color: var(--muted);
-  font-size: 12px;
-  padding: 18px 0;
-  line-height: 1.5;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 18px 0;
+    line-height: 1.5;
 }
 
 footer a {
-  color: var(--blue);
+    color: var(--blue);
 }
 
-@media(max-width: 1050px) {
-  .leader-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media (max-width: 1050px) {
+
+    .leader-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
 }
 
-@media(max-width: 720px) {
-  main {
-    padding: 18px;
-  }
+@media (max-width: 720px) {
 
-  .header-inner {
-    padding: 15px 18px;
-  }
+    main {
+        padding: 18px;
+    }
 
-  .intro {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+    .header-inner {
+        padding: 15px 18px;
+    }
 
-  .feed {
-    align-items: stretch;
-    flex-direction: column;
-  }
+    .source {
+        display: none;
+    }
 
-  .meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+    .intro {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
 
-  .field.report,
-  .field.team,
-  .field.search {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
+    .feed {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .metric {
+        padding: 13px;
+    }
+
+    .metric strong {
+        font-size: 20px;
+    }
+
+    .tabs {
+        padding: 0 14px;
+        gap: 20px;
+    }
+
+    .toolbar {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .field.report,
+    .field.team,
+    .field.search {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .rowcount {
+        margin-left: 0;
+        padding: 0;
+    }
+
+    .notice {
+        margin: 0 14px 12px;
+    }
+
 }
 
-@media(max-width: 600px) {
-  .leader-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 600px) {
 
-  .leaderboards {
-    padding: 3px 14px 18px;
-  }
+    .leader-grid {
+        grid-template-columns: 1fr;
+    }
 
-  .tabs {
-    gap: 18px;
-  }
+    .leaderboards {
+        padding: 3px 14px 18px;
+    }
+
+    .legend {
+        padding: 0 14px 15px;
+    }
+
+    .tabs {
+        gap: 18px;
+    }
+
+    .leader-card {
+        min-width: 0;
+    }
+
 }
 
 </style>
+
 </head>
 
 <body>
 
 <header>
-  <div class="header-inner">
 
-    <div class="wordmark">
-      <span class="symbol">{ }</span>
-      NHL Stats Feed
+    <div class="header-inner">
+
+        <div class="wordmark">
+
+            <span class="symbol" aria-hidden="true">
+                { }
+            </span>
+
+            NHL Stats Feed
+
+        </div>
+
+        <a
+            class="source"
+            href="https://www.nhl.com/stats/"
+            target="_blank"
+            rel="noopener"
+        >
+            NHL.com stats ↗
+        </a>
+
     </div>
 
-    <a class="source"
-       href="https://www.nhl.com/stats/"
-       target="_blank"
-       rel="noopener">
-      NHL.com Stats ↗
-    </a>
-
-  </div>
 </header>
 
 <main>
 
-  <section class="intro">
+    <section class="intro">
 
-    <div>
-      <h1>League leaders</h1>
-      <p>
-        Top seven leaders for skaters,
-        defensemen, goalies and teams.
-      </p>
-    </div>
+        <div>
 
-    <span class="pill" id="status" role="status">
-      Loading feed...
-    </span>
+            <h1>League leaders</h1>
 
-  </section>
+            <p>
+                Top seven leaders by statistic for skaters,
+                defensemen, goalies and teams.
+            </p>
 
-  <section class="feed">
+        </div>
 
-    <div>
-      <h2>JSON endpoint</h2>
-      <div class="url" id="url">nhl-stats.json</div>
-    </div>
+        <span
+            class="pill"
+            id="status"
+            role="status"
+        >
+            Loading feed…
+        </span>
 
-    <div class="actions">
+    </section>
 
-      <button id="copy">Copy URL</button>
+    <section class="feed">
 
-      <a class="button primary"
-         href="nhl-stats.json"
-         target="_blank"
-         rel="noopener">
-        Open JSON ↗
-      </a>
+        <div>
 
-    </div>
+            <h2>JSON endpoint</h2>
 
-  </section>
+            <div class="url" id="url">
+                nhl-stats.json
+            </div>
 
-  <div class="meta">
+        </div>
 
-    <div class="metric">
-      <label>Season</label>
-      <strong id="season">—</strong>
-      <small id="gameType">—</small>
-    </div>
+        <div class="actions">
 
-    <div class="metric">
-      <label>Skaters / goalies</label>
-      <strong id="players">—</strong>
-      <small id="defenseCount">Defensemen included</small>
-    </div>
+            <button id="copy">
+                Copy URL
+            </button>
 
-    <div class="metric">
-      <label>Team rows</label>
-      <strong id="teams">—</strong>
-      <small>Summary report</small>
-    </div>
+            <a
+                class="button primary"
+                id="raw"
+                href="nhl-stats.json"
+                target="_blank"
+                rel="noopener"
+            >
+                Open JSON ↗
+            </a>
 
-    <div class="metric updated">
-      <label>Last generated</label>
-      <strong id="updated">—</strong>
-      <small id="coverage">—</small>
-    </div>
+        </div>
 
-  </div>
+    </section>
 
-  <section class="panel">
+    <div class="meta">
 
-    <div class="tabs" role="tablist">
+        <div class="metric">
 
-      <button role="tab"
-              aria-selected="true"
-              data-group="skaters">
-        Skaters
-      </button>
+            <label>Season</label>
 
-      <button role="tab"
-              aria-selected="false"
-              data-group="defensemen">
-        Defensemen
-      </button>
+            <strong id="season">—</strong>
 
-      <button role="tab"
-              aria-selected="false"
-              data-group="goalies">
-        Goalies
-      </button>
+            <small id="gameType">—</small>
 
-      <button role="tab"
-              aria-selected="false"
-              data-group="teams">
-        Teams
-      </button>
+        </div>
 
-    </div>
+        <div class="metric">
 
-    <div class="toolbar">
+            <label>Skaters / goalies</label>
 
-      <div class="field report">
-        <label for="report">Report</label>
-        <select id="report"></select>
-      </div>
+            <strong id="players">—</strong>
 
-      <div class="field team">
-        <label for="team">Team</label>
-        <select id="team">
-          <option value="">All teams</option>
-        </select>
-      </div>
+            <small id="defenseCount">
+                Defensemen included
+            </small>
 
-      <div class="field search">
-        <label for="search">Find a statistic</label>
-        <input id="search"
-               type="search"
-               placeholder="Goals, assists, hits...">
-      </div>
+        </div>
 
-      <div class="rowcount" id="count">—</div>
+        <div class="metric">
+
+            <label>Team rows</label>
+
+            <strong id="teams">—</strong>
+
+            <small>Summary report</small>
+
+        </div>
+
+        <div class="metric updated">
+
+            <label>Last generated</label>
+
+            <strong id="updated">—</strong>
+
+            <small id="coverage">—</small>
+
+        </div>
 
     </div>
 
-    <div id="notice" class="notice" hidden></div>
+    <section
+        class="panel"
+        aria-label="Statistical leaderboards"
+    >
 
-    <div class="legend">
-      Top 7 per statistic. Lowest rates are marked.
-      GP = games played. No minimum-games qualifier.
-      Ties at the cutoff are ordered by name.
-    </div>
+        <div
+            class="tabs"
+            role="tablist"
+            aria-label="Leaderboard category"
+        >
 
-    <div class="leaderboards" id="leaderboards">
-      <div class="empty-leaders">
-        Loading leaderboards...
-      </div>
-    </div>
+            <button
+                role="tab"
+                aria-selected="true"
+                data-group="skaters"
+            >
+                Skaters
+            </button>
 
-  </section>
+            <button
+                role="tab"
+                aria-selected="false"
+                data-group="defensemen"
+            >
+                Defensemen
+            </button>
 
-  <footer>
-    Data source:
-    <a href="https://www.nhl.com/stats/"
-       target="_blank"
-       rel="noopener">
-      NHL.com statistics
-    </a>.
-    Report refreshes are scheduled, not live play-by-play.
-  </footer>
+            <button
+                role="tab"
+                aria-selected="false"
+                data-group="goalies"
+            >
+                Goalies
+            </button>
+
+            <button
+                role="tab"
+                aria-selected="false"
+                data-group="teams"
+            >
+                Teams
+            </button>
+
+        </div>
+
+        <div class="toolbar">
+
+            <div class="field report">
+
+                <label for="report">
+                    Report
+                </label>
+
+                <select id="report"></select>
+
+            </div>
+
+            <div class="field team">
+
+                <label for="team">
+                    Team
+                </label>
+
+                <select id="team">
+
+                    <option value="">
+                        All teams
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="field search">
+
+                <label for="search">
+                    Find a statistic
+                </label>
+
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="Goals, assists, hits…"
+                >
+
+            </div>
+
+            <div
+                class="rowcount"
+                id="count"
+                aria-live="polite"
+            >
+                —
+            </div>
+
+        </div>
+
+        <div
+            id="notice"
+            class="notice"
+            role="status"
+            hidden
+        ></div>
+
+        <div class="legend">
+
+            Top 7 per statistic.
+            Lowest rates are marked.
+            No minimum-games qualifier.
+            Ties at the cutoff are ordered by name.
+
+        </div>
+
+        <div
+            class="leaderboards"
+            id="leaderboards"
+        >
+
+            <div class="empty-leaders">
+                Loading leaderboards…
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+
+        Data source:
+
+        <a
+            href="https://www.nhl.com/stats/"
+            target="_blank"
+            rel="noopener"
+        >
+            NHL.com statistics
+        </a>.
+
+        This is an independent feed viewer.
+        Report refreshes are scheduled, not live play-by-play.
+
+    </footer>
 
 </main>
 
@@ -707,1207 +898,1708 @@ footer a {
 const $ = id => document.getElementById(id);
 
 const tabs = [
-  ...document.querySelectorAll('[data-group]')
+    ...document.querySelectorAll('[data-group]')
 ];
 
 const nf = new Intl.NumberFormat();
 
 const url = new URL(
-  'nhl-stats.json',
-  location.href
+    'nhl-stats.json',
+    location.href
 ).href;
 
 $('url').textContent = url;
 
-
 $('copy').onclick = async () => {
 
-  try {
+    try {
 
-    await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(url);
 
-    $('copy').textContent = 'Copied!';
+        $('copy').textContent = 'Copied!';
 
-  } catch {
+    } catch {
 
-    const range = document.createRange();
+        const range = document.createRange();
 
-    range.selectNodeContents($('url'));
+        range.selectNodeContents($('url'));
 
-    const selection = window.getSelection();
+        const selection = window.getSelection();
 
-    selection.removeAllRanges();
-    selection.addRange(range);
+        selection.removeAllRanges();
 
-    $('copy').textContent = 'URL selected';
+        selection.addRange(range);
 
-  }
+        $('copy').textContent = 'URL selected';
 
-  setTimeout(() => {
+    }
 
-    $('copy').textContent = 'Copy URL';
-
-  }, 2000);
+    setTimeout(
+        () => $('copy').textContent = 'Copy URL',
+        2000
+    );
 
 };
 
 
+// User-friendly statistic names.
+
 const labels = {
 
-  points: 'Points',
-  goals: 'Goals',
-  assists: 'Assists',
-  plusMinus: 'Plus / minus',
-  pointsPerGame: 'Points per game',
+    points: 'Points',
+    goals: 'Goals',
+    assists: 'Assists',
 
-  ppGoals: 'Power-play goals',
-  ppPoints: 'Power-play points',
-  powerPlayGoals: 'Power-play goals',
-  powerPlayPoints: 'Power-play points',
+    plusMinus: 'Plus / minus',
 
-  shGoals: 'Short-handed goals',
-  shPoints: 'Short-handed points',
+    pointsPerGame: 'Points per game',
 
-  evGoals: 'Even-strength goals',
-  evPoints: 'Even-strength points',
+    ppGoals: 'Power-play goals',
+    ppPoints: 'Power-play points',
 
-  shots: 'Shots on goal',
-  shootingPct: 'Shooting %',
+    powerPlayGoals: 'Power-play goals',
+    powerPlayPoints: 'Power-play points',
 
-  hits: 'Hits',
-  blockedShots: 'Blocked shots',
-  takeaways: 'Takeaways',
-  giveaways: 'Giveaways (most)',
+    shGoals: 'Short-handed goals',
+    shPoints: 'Short-handed points',
 
-  timeOnIcePerGame: 'Time on ice / game',
-  faceoffWinPct: 'Faceoff win %',
-  penaltyMinutes: 'Penalty minutes',
-  gameWinningGoals: 'Game-winning goals',
-  gamesPlayed: 'Games played',
+    evGoals: 'Even-strength goals',
+    evPoints: 'Even-strength points',
 
-  savePct: 'Save %',
-  goalsAgainstAverage: 'Goals-against average',
-  goalsAgainstAvg: 'Goals-against average',
+    shots: 'Shots on goal',
+    shotsOnNet: 'Shots on goal',
+    shotsOnGoal: 'Shots on goal',
 
-  powerPlayPct: 'Power play %',
-  penaltyKillPct: 'Penalty kill %',
-  pointPct: 'Points %',
+    shootingPct: 'Shooting %',
 
-  losses: 'Losses (most)',
-  otLosses: 'Overtime losses (most)'
+    hits: 'Hits',
+
+    blockedShots: 'Blocked shots',
+
+    timeOnIcePerGame: 'Time on ice / game',
+
+    faceoffWinPct: 'Faceoff win %',
+
+    penaltyMinutes: 'Penalty minutes',
+
+    gameWinningGoals: 'Game-winning goals',
+
+    gamesPlayed: 'Games played',
+
+    savePct: 'Save %',
+
+    goalsAgainstAverage: 'Goals-against average',
+    goalsAgainstAvg: 'Goals-against average',
+
+    powerPlayPct: 'Power play %',
+    penaltyKillPct: 'Penalty kill %',
+
+    pointPct: 'Points %',
+
+    losses: 'Losses (most)',
+
+    otLosses: 'Overtime losses (most)',
+
+    giveaways: 'Giveaways (most)'
 
 };
 
 
 const ratioKeys = new Set([
 
-  'savePct',
-  'shootingPct',
-  'faceoffWinPct',
-  'powerPlayPct',
-  'penaltyKillPct',
-  'pointPct',
-  'winPct'
+    'savePct',
+    'savePercentage',
+
+    'shootingPct',
+    'faceoffWinPct',
+
+    'powerPlayPct',
+    'powerPlayPercentage',
+
+    'penaltyKillPct',
+    'penaltyKillPercentage',
+
+    'pointPct',
+    'pointPercentage',
+
+    'winPct',
+    'winPercentage'
 
 ]);
 
 
 const reportNames = {
 
-  summary: 'Summary',
-  bios: 'Bios',
-  faceoffpercentages: 'Faceoff percentages',
-  faceoffwins: 'Faceoff wins',
-  goalsForAgainst: 'Goals for / against',
-  realtime: 'Real-time stats',
-  penalties: 'Penalties',
-  penaltykill: 'Penalty kill',
-  penaltyShots: 'Penalty shots',
-  powerplay: 'Power play',
-  puckPossessions: 'Puck possession',
-  summaryshooting: 'Shooting summary',
-  percentages: 'Percentages',
-  scoringRates: 'Scoring rates',
-  scoringpergame: 'Scoring per game',
-  shootout: 'Shootout',
-  shottype: 'Shot type',
-  timeonice: 'Time on ice',
-  advanced: 'Advanced',
-  daysrest: 'Days of rest',
-  savesByStrength: 'Saves by strength',
-  startedVsRelieved: 'Started vs. relieved',
-  daysbetweengames: 'Days between games',
-  goalsagainstbystrength: 'Goals against by strength',
-  goalsbyperiod: 'Goals by period',
-  goalsforbystrength: 'Goals for by strength',
-  leadingtrailing: 'Leading / trailing',
-  outshootoutshotby: 'Outshooting / outshot by',
-  penaltykilltime: 'Penalty kill time',
-  powerplaytime: 'Power play time',
-  scoretrailfirst: 'Scored / trailed first',
-  goalgames: 'Goal games'
+    summary: 'Summary',
+
+    bios: 'Bios',
+
+    faceoffpercentages: 'Faceoff percentages',
+
+    faceoffwins: 'Faceoff wins',
+
+    goalsForAgainst: 'Goals for / against',
+
+    realtime: 'Real-time stats',
+
+    penalties: 'Penalties',
+
+    penaltykill: 'Penalty kill',
+
+    penaltyShots: 'Penalty shots',
+
+    powerplay: 'Power play',
+
+    puckPossessions: 'Puck possession',
+
+    summaryshooting: 'Shooting summary',
+
+    percentages: 'Percentages',
+
+    scoringRates: 'Scoring rates',
+
+    scoringpergame: 'Scoring per game',
+
+    shootout: 'Shootout',
+
+    shottype: 'Shot type',
+
+    timeonice: 'Time on ice',
+
+    advanced: 'Advanced',
+
+    daysrest: 'Days of rest',
+
+    savesByStrength: 'Saves by strength',
+
+    startedVsRelieved: 'Started vs. relieved',
+
+    daysbetweengames: 'Days between games',
+
+    goalsagainstbystrength: 'Goals against by strength',
+
+    goalsbyperiod: 'Goals by period',
+
+    goalsforbystrength: 'Goals for by strength',
+
+    leadingtrailing: 'Leading / trailing',
+
+    outshootoutshotby: 'Outshooting / outshot by',
+
+    penaltykilltime: 'Penalty kill time',
+
+    powerplaytime: 'Power play time',
+
+    scoretrailfirst: 'Scored / trailed first',
+
+    goalgames: 'Goal games'
 
 };
 
 
 const LOWEST = new Set([
 
-  'goalsAgainstAverage',
-  'goalsAgainstAvg',
-  'goalsAgainstPer60',
-  'goalsAgainstPer60Minutes',
-  'goalsAgainstPerGame',
-  'shotsAgainstPer60',
-  'shotsAgainstPer60Minutes',
-  'shotsAgainstPerGame'
+    'goalsAgainstAverage',
+
+    'goalsAgainstAvg',
+
+    'goalsAgainstPer60',
+
+    'goalsAgainstPer60Minutes',
+
+    'goalsAgainstPerGame',
+
+    'shotsAgainstPer60',
+
+    'shotsAgainstPer60Minutes',
+
+    'shotsAgainstPerGame'
 
 ]);
 
 
 const METADATA = new Set([
 
-  'age',
-  'birthDate',
-  'birthDay',
-  'birthMonth',
-  'birthYear',
-  'draftOverall',
-  'draftOverallPick',
-  'draftRound',
-  'draftYear',
-  'gameDate',
-  'gameTypeId',
-  'height',
-  'heightInCentimeters',
-  'heightInInches',
-  'isActive',
-  'isRookie',
-  'jerseyNumber',
-  'rank',
-  'season',
-  'seasonId',
-  'sweaterNumber',
-  'weight',
-  'weightInKilograms',
-  'weightInPounds'
+    'age',
+
+    'birthDate',
+    'birthDay',
+    'birthMonth',
+    'birthYear',
+
+    'draftOverall',
+    'draftOverallPick',
+    'draftRound',
+    'draftYear',
+
+    'gameDate',
+    'gameTypeId',
+
+    'height',
+    'heightInCentimeters',
+    'heightInInches',
+
+    'isActive',
+    'isRookie',
+
+    'jerseyNumber',
+
+    'rank',
+
+    'season',
+    'seasonId',
+
+    'sweaterNumber',
+
+    'weight',
+    'weightInKilograms',
+    'weightInPounds'
 
 ]);
 
 
+// Overview fallback for older JSON feeds.
+
 const OVERVIEW = {
 
-  skaters: [
+    skaters: [
 
-    ['summary', 'points'],
-    ['summary', 'goals'],
-    ['summary', 'assists'],
-    ['summary', 'plusMinus'],
-    ['summary', 'pointsPerGame'],
+        ['summary', 'points'],
+        ['summary', 'goals'],
+        ['summary', 'assists'],
+        ['summary', 'plusMinus'],
+        ['summary', 'pointsPerGame'],
+        ['summary', 'ppGoals'],
+        ['summary', 'ppPoints'],
+        ['summary', 'powerPlayGoals'],
+        ['summary', 'powerPlayPoints'],
+        ['summary', 'shots'],
+        ['summary', 'shootingPct'],
+        ['realtime', 'hits'],
+        ['realtime', 'blockedShots'],
+        ['realtime', 'takeaways'],
+        ['realtime', 'giveaways'],
+        ['summary', 'timeOnIcePerGame'],
+        ['summary', 'faceoffWinPct'],
+        ['summary', 'penaltyMinutes'],
+        ['summary', 'gameWinningGoals'],
+        ['summary', 'gamesPlayed']
 
-    ['summary', 'ppGoals'],
-    ['summary', 'ppPoints'],
-    ['summary', 'powerPlayGoals'],
-    ['summary', 'powerPlayPoints'],
+    ],
 
-    ['summary', 'shots'],
-    ['summary', 'shootingPct'],
+    goalies: [
 
-    ['realtime', 'hits'],
-    ['realtime', 'blockedShots'],
-    ['realtime', 'takeaways'],
-    ['realtime', 'giveaways'],
+        ['summary', 'wins'],
+        ['summary', 'savePct'],
+        ['summary', 'goalsAgainstAverage'],
+        ['summary', 'shutouts'],
+        ['summary', 'saves'],
+        ['summary', 'shotsAgainst'],
+        ['summary', 'gamesPlayed'],
+        ['summary', 'gamesStarted'],
+        ['summary', 'timeOnIce'],
+        ['summary', 'losses']
 
-    ['summary', 'timeOnIcePerGame'],
-    ['summary', 'faceoffWinPct'],
-    ['summary', 'penaltyMinutes'],
-    ['summary', 'gameWinningGoals'],
-    ['summary', 'gamesPlayed']
+    ],
 
-  ],
+    teams: [
 
-  goalies: [
+        ['summary', 'points'],
+        ['summary', 'wins'],
+        ['summary', 'pointPct'],
+        ['summary', 'goalsFor'],
+        ['summary', 'goalsForPerGame'],
+        ['summary', 'goalsAgainstPerGame'],
+        ['summary', 'powerPlayPct'],
+        ['summary', 'penaltyKillPct'],
+        ['summary', 'shotsForPerGame'],
+        ['summary', 'shotsAgainstPerGame'],
+        ['summary', 'faceoffWinPct']
 
-    ['summary', 'wins'],
-    ['summary', 'savePct'],
-    ['summary', 'goalsAgainstAverage'],
-    ['summary', 'shutouts'],
-    ['summary', 'saves'],
-    ['summary', 'shotsAgainst'],
-    ['summary', 'gamesPlayed'],
-    ['summary', 'gamesStarted'],
-    ['summary', 'timeOnIce'],
-    ['summary', 'losses']
-
-  ],
-
-  teams: [
-
-    ['summary', 'points'],
-    ['summary', 'wins'],
-    ['summary', 'pointPct'],
-    ['summary', 'goalsFor'],
-    ['summary', 'goalsForPerGame'],
-    ['summary', 'goalsAgainstPerGame'],
-    ['summary', 'powerPlayPct'],
-    ['summary', 'penaltyKillPct'],
-    ['summary', 'shotsForPerGame'],
-    ['summary', 'shotsAgainstPerGame'],
-    ['summary', 'faceoffWinPct']
-
-  ]
+    ]
 
 };
 
 
 let data = null;
+
 let group = 'skaters';
 
-const positions = new Map();
+let positions = new Map();
 
+let summaryLookups = {};
+
+
+// Create HTML elements.
 
 function el(tag, className, text) {
 
-  const node = document.createElement(tag);
+    const n = document.createElement(tag);
 
-  if (className) {
-    node.className = className;
-  }
+    if (className) {
 
-  if (text !== undefined) {
-    node.textContent = text;
-  }
+        n.className = className;
 
-  return node;
+    }
+
+    if (text !== undefined) {
+
+        n.textContent = text;
+
+    }
+
+    return n;
 
 }
 
 
 function option(value, label) {
 
-  const o = el('option', '', label);
+    const o = el('option', '', label);
 
-  o.value = value;
+    o.value = value;
 
-  return o;
-
-}
-
-
-function nameOf(row) {
-
-  return String(
-
-    row.name ??
-    row.skaterFullName ??
-    row.goalieFullName ??
-    row.teamFullName ??
-    row.playerName ??
-    ''
-
-  );
+    return o;
 
 }
 
 
-function teamValue(row) {
+function nameOf(r) {
 
-  return String(
+    return String(
 
-    row.teamAbbrevs ??
-    row.teamAbbrev ??
-    row.teamFullName ??
-    row.teamId ??
-    ''
+        r.name
+        ?? r.skaterFullName
+        ?? r.goalieFullName
+        ?? r.teamFullName
+        ?? r.playerName
+        ?? ''
 
-  );
-
-}
-
-
-function teamTokens(row) {
-
-  return teamValue(row)
-
-    .split(/[,;]/)
-
-    .map(x => x.trim())
-
-    .filter(Boolean);
+    );
 
 }
 
 
-function positionOf(row) {
+function teamValue(r) {
 
-  return (
+    return String(
 
-    row.positionCode ||
+        r.teamAbbrevs
+        ?? r.teamAbbrev
+        ?? r.teamFullName
+        ?? r.teamId
+        ?? ''
 
-    positions.get(row.playerId) ||
-
-    ''
-
-  );
-
-}
-
-
-function isDefense(row) {
-
-  return [
-
-    'D',
-    'LD',
-    'RD',
-    'DEF',
-    'DEFENSE',
-    'DEFENCE',
-    'DEFENSEMAN',
-    'DEFENCEMAN'
-
-  ].includes(
-
-    String(positionOf(row)).trim().toUpperCase()
-
-  );
+    );
 
 }
 
 
-function isNumber(value) {
+function teamTokens(r) {
 
-  return typeof value === 'number' &&
+    return teamValue(r)
 
-    Number.isFinite(value);
+        .split(/[,;]/)
 
-}
+        .map(x => x.trim())
 
-
-function isStat(key) {
-
-  return (
-
-    !METADATA.has(key) &&
-
-    !key.toLowerCase().endsWith('id') &&
-
-    !/^(draft|birth|height|weight|isrookie|isactive)/i
-      .test(key)
-
-  );
+        .filter(Boolean);
 
 }
 
 
-function label(key) {
+function positionOf(r) {
 
-  return labels[key] ??
+    return (
 
-    key.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+        r.positionCode
 
-      .replace(/\bPct\b/g, '%')
+        || positions.get(r.playerId)
 
-      .replace(/^./, c => c.toUpperCase());
+        || ''
+
+    );
 
 }
 
 
-function valueText(key, value) {
+function isDefense(r) {
 
-  if (!isNumber(value)) {
-    return '—';
-  }
+    return [
 
-  if (ratioKeys.has(key)) {
+        'D',
+        'LD',
+        'RD',
+        'DEF',
+        'DEFENSE',
+        'DEFENCE',
+        'DEFENSEMAN',
+        'DEFENCEMAN'
 
-    return (value * 100).toFixed(
+    ].includes(
 
-      key === 'savePct' ? 2 : 1
+        String(positionOf(r))
 
-    ) + '%';
+            .trim()
 
-  }
+            .toUpperCase()
 
-  if (key === 'timeOnIcePerGame') {
+    );
 
-    const seconds = Math.round(value);
+}
 
-    return Math.floor(seconds / 60) + ':' +
 
-      String(seconds % 60).padStart(2, '0');
+function isNumber(v) {
 
-  }
+    return typeof v === 'number'
+        && Number.isFinite(v);
 
-  if (Number.isInteger(value)) {
+}
 
-    return nf.format(value);
 
-  }
+function isStat(k) {
 
-  return String(Number(value.toFixed(4)));
+    return (
+
+        !METADATA.has(k)
+
+        && !k.toLowerCase().endsWith('id')
+
+        && !/^(draft|birth|height|weight|isrookie|isactive)/i.test(k)
+
+    );
+
+}
+
+
+function label(k) {
+
+    return labels[k]
+
+        ?? k.replace(
+            /([a-z0-9])([A-Z])/g,
+            '$1 $2'
+        )
+
+        .replace(/\bPct\b/g, '%')
+
+        .replace(/^./, c => c.toUpperCase());
+
+}
+
+
+// Format values for display.
+
+function valueText(key, v, formatted) {
+
+    // Use the formatted value from the JSON first.
+
+    if (typeof formatted === 'string') {
+
+        return formatted;
+
+    }
+
+    if (!isNumber(v)) {
+
+        return '—';
+
+    }
+
+    // Format percentages to two decimal places.
+
+    if (ratioKeys.has(key)) {
+
+        return (v * 100).toFixed(2) + '%';
+
+    }
+
+    // Format time on ice as MM:SS.
+
+    if (
+        /^(?:[a-z]*timeonice|[a-z]*toi)(?:ev|pp|sh|ot)?(?:pergame|pershift)?$/i.test(key)
+    ) {
+
+        const seconds = Math.round(v);
+
+        return (
+
+            String(
+                Math.floor(seconds / 60)
+            ).padStart(2, '0')
+
+            + ':'
+
+            + String(
+                seconds % 60
+            ).padStart(2, '0')
+
+        );
+
+    }
+
+    // Keep whole numbers as whole numbers.
+
+    if (Number.isInteger(v)) {
+
+        return nf.format(v);
+
+    }
+
+    // Format fractional numbers to two places.
+
+    return v.toFixed(2);
 
 }
 
 
 function sourceGroup() {
 
-  return group === 'defensemen'
-
-    ? 'skaters'
-
-    : group;
+    return group === 'defensemen'
+        ? 'skaters'
+        : group;
 
 }
 
 
 function sourceRows(report) {
 
-  return data[sourceGroup()]?.[report] ?? [];
+    const source = sourceGroup();
+
+    const rows = data[source]?.[report] ?? [];
+
+    if (report === 'summary') {
+
+        return rows;
+
+    }
+
+    const lookup = summaryLookups[source];
+
+    return rows.map(row => {
+
+        const fallback = lookup?.get(
+
+            row.playerId ?? row.teamId
+
+        );
+
+        if (!fallback) {
+
+            return row;
+
+        }
+
+        const merged = {...row};
+
+        for (const k of [
+
+            'skaterFullName',
+            'goalieFullName',
+            'teamFullName',
+            'playerName',
+            'teamAbbrevs',
+            'teamAbbrev',
+            'positionCode'
+
+        ]) {
+
+            if (!merged[k] && fallback[k]) {
+
+                merged[k] = fallback[k];
+
+            }
+
+        }
+
+        return merged;
+
+    });
 
 }
 
 
 function scopedRows(report, team) {
 
-  return sourceRows(report).filter(row =>
+    return sourceRows(report).filter(r =>
 
-    (group !== 'defensemen' || isDefense(row)) &&
+        (
 
-    (!team || teamTokens(row).includes(team))
+            group !== 'defensemen'
 
-  );
+            || isDefense(r)
+
+        )
+
+        && (
+
+            !team
+
+            || teamTokens(r).includes(team)
+
+        )
+
+    );
+
+}
+
+
+function uniqueFeed() {
+
+    return Boolean(
+
+        data?.statSources?.[group]
+
+    );
+
+}
+
+
+function reportList() {
+
+    const reports = uniqueFeed()
+
+        ? Object.keys(
+            data.rankings?.[group] ?? {}
+        )
+
+        : Object.keys(
+            data[sourceGroup()] ?? {}
+        );
+
+    return reports.filter(k =>
+
+        k !== 'bios'
+
+        && k !== 'overview'
+
+    );
 
 }
 
 
 function sortText(x, y) {
 
-  x = String(x).toLowerCase();
+    x = String(x).toLowerCase();
 
-  y = String(y).toLowerCase();
+    y = String(y).toLowerCase();
 
-  return x < y ? -1 : x > y ? 1 : 0;
+    return x < y ? -1 : x > y ? 1 : 0;
 
 }
 
 
+// Rank statistics when a team is selected.
+
 function rank(rows, key) {
 
-  const ascending = LOWEST.has(key);
+    const ascending = LOWEST.has(key);
 
-  const sorted = rows
+    const sorted = rows
 
-    .filter(row =>
+        .filter(x =>
 
-      isNumber(row[key]) && nameOf(row)
+            isNumber(x[key])
 
-    )
+            && nameOf(x)
 
-    .slice()
+        )
 
-    .sort((a, b) =>
+        .slice()
 
-      (
+        .sort((a, b) =>
 
-        ascending
+            (
 
-        ? a[key] - b[key]
+                ascending
 
-        : b[key] - a[key]
+                    ? a[key] - b[key]
 
-      ) ||
+                    : b[key] - a[key]
 
-      sortText(nameOf(a), nameOf(b)) ||
+            )
 
-      sortText(
+            || sortText(
+                nameOf(a),
+                nameOf(b)
+            )
 
-        a.playerId ?? a.teamId ?? '',
+            || sortText(
 
-        b.playerId ?? b.teamId ?? ''
+                a.playerId ?? a.teamId ?? '',
 
-      )
+                b.playerId ?? b.teamId ?? ''
 
-    );
+            )
 
-  let previous;
-  let place;
+        );
 
-  return sorted.slice(0, 7).map((row, i) => {
+    let previous;
 
-    if (!i || row[key] !== previous) {
+    let place;
 
-      place = i + 1;
+    return sorted
 
-    }
+        .slice(0, 7)
 
-    previous = row[key];
+        .map((r, i) => {
 
-    return {
+            if (!i || r[key] !== previous) {
 
-      ...row,
-      name: nameOf(row),
-      value: row[key],
-      rank: place
+                place = i + 1;
 
-    };
+            }
 
-  });
+            previous = r[key];
+
+            return {
+
+                ...r,
+
+                name: nameOf(r),
+
+                value: r[key],
+
+                rank: place
+
+            };
+
+        });
 
 }
 
 
 function ranksForReport(report, team) {
 
-  const saved = data.rankings?.[group]?.[report];
+    const saved = data.rankings?.[group]?.[report];
 
-  if (!team && saved && typeof saved === 'object') {
+    if (!team && saved && typeof saved === 'object') {
 
-    return saved;
+        return saved;
 
-  }
+    }
 
-  if (report === 'bios') {
+    if (
 
-    return {};
+        report === 'bios'
 
-  }
+        || (uniqueFeed() && !saved)
 
-  const rows = scopedRows(report, team);
+    ) {
 
-  const keys = [
+        return {};
 
-    ...new Set(
+    }
 
-      sourceRows(report).flatMap(row =>
+    const rows = scopedRows(report, team);
 
-        Object.keys(row).filter(
+    const keys = uniqueFeed()
 
-          key => isStat(key) && isNumber(row[key])
+        ? Object.keys(saved ?? {})
 
-        )
+        : [
 
-      )
+            ...new Set(
 
-    )
+                sourceRows(report).flatMap(r =>
 
-  ];
+                    Object.keys(r).filter(k =>
 
-  return Object.fromEntries(
+                        isStat(k)
 
-    keys.sort().map(
+                        && isNumber(r[k])
 
-      key => [key, rank(rows, key)]
+                    )
 
-    )
+                )
 
-  );
+            )
+
+        ].sort();
+
+    return Object.fromEntries(
+
+        keys.map(k => [
+
+            k,
+
+            rank(rows, k)
+
+        ])
+
+    );
 
 }
 
 
+// Overview rankings.
+
 function overview(team) {
 
-  if (!team && data.rankings?.[group]?.overview) {
+    const saved = data.rankings?.[group]?.overview;
 
-    return data.rankings[group].overview;
+    if (!team && saved) {
 
-  }
-
-  const output = {};
-
-  for (const [report, key] of OVERVIEW[sourceGroup()]) {
-
-    const leaders = ranksForReport(report, team)[key];
-
-    if (leaders !== undefined) {
-
-      output[key] = leaders;
+        return saved;
 
     }
 
-  }
+    if (uniqueFeed()) {
 
-  return output;
+        return Object.fromEntries(
+
+            Object.keys(saved ?? {}).map(key => {
+
+                const report = data.statSources[group][key];
+
+                return [
+
+                    key,
+
+                    report
+
+                        ? rank(
+                            scopedRows(report, team),
+                            key
+                        )
+
+                        : []
+
+                ];
+
+            })
+
+        );
+
+    }
+
+    const out = {};
+
+    for (const [report, key] of OVERVIEW[sourceGroup()]) {
+
+        let leaders = ranksForReport(
+            report,
+            team
+        )[key];
+
+        if (leaders !== undefined) {
+
+            out[key] = leaders;
+
+        }
+
+    }
+
+    return out;
 
 }
 
 
 function warn(message) {
 
-  $('notice').hidden = !message;
+    $('notice').hidden = !message;
 
-  $('notice').textContent = message || '';
+    $('notice').textContent = message || '';
 
 }
 
+
+// Update the summary information.
 
 function updateMeta() {
 
-  const id = String(data.seasonId);
+    const id = String(data.seasonId);
 
-  $('season').textContent =
+    $('season').textContent =
 
-    id.slice(0, 4) + '–' + id.slice(6);
+        id.slice(0, 4)
 
-  $('gameType').textContent = {
+        + '–'
 
-    1: 'Preseason',
-    2: 'Regular season',
-    3: 'Playoffs'
+        + id.slice(6);
 
-  }[data.gameTypeId] || 'Game type ' + data.gameTypeId;
+    $('gameType').textContent = ({
 
-  const skaters = data.skaters.summary ?? [];
+        1: 'Preseason',
 
-  const goalies = data.goalies.summary ?? [];
+        2: 'Regular season',
 
-  $('players').textContent =
+        3: 'Playoffs'
 
-    nf.format(skaters.length) + ' / ' +
+    })[data.gameTypeId]
 
-    nf.format(goalies.length);
+        || 'Game type ' + data.gameTypeId;
 
-  $('defenseCount').textContent =
+    const skaters = data.skaters.summary ?? [];
 
-    nf.format(skaters.filter(isDefense).length) +
+    const goalies = data.goalies.summary ?? [];
 
-    ' defensemen included';
+    $('players').textContent =
 
-  $('teams').textContent =
+        nf.format(skaters.length)
 
-    nf.format((data.teams.summary ?? []).length);
+        + ' / '
 
-  const date = new Date(data.generatedAtUtc);
+        + nf.format(goalies.length);
 
-  $('updated').textContent = Number.isNaN(date.getTime())
+    $('defenseCount').textContent =
 
-    ? 'Unknown'
+        nf.format(
+            skaters.filter(isDefense).length
+        )
 
-    : date.toLocaleString(undefined, {
+        + ' defensemen included';
 
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit'
+    $('teams').textContent =
 
-      });
+        nf.format(
+            (data.teams.summary ?? []).length
+        );
 
-  $('updated').title = data.generatedAtUtc;
+    const date = new Date(
+        data.generatedAtUtc
+    );
 
-  const statuses = Object.values(
+    $('updated').textContent =
 
-    data.reportStatus ?? {}
+        Number.isNaN(date.getTime())
 
-  ).flatMap(report => Object.values(report));
+            ? 'Unknown'
 
-  const ok = statuses.filter(report => report.ok).length;
+            : date.toLocaleString(
+                undefined,
+                {
 
-  $('coverage').textContent =
+                    month: 'short',
 
-    ok + ' of ' + statuses.length + ' reports retrieved';
+                    day: 'numeric',
 
-  const stale =
+                    hour: 'numeric',
 
-    Date.now() - date.getTime() > 3 * 3600000;
+                    minute: '2-digit'
 
-  $('status').textContent = !data.complete
+                }
+            );
 
-    ? 'Partial feed'
+    $('updated').title = data.generatedAtUtc;
 
-    : stale
+    const statuses = Object.values(
 
-      ? 'Feed may be stale'
+        data.reportStatus ?? {}
 
-      : 'Feed available';
+    ).flatMap(r => Object.values(r));
 
-  $('status').className = 'pill ' +
+    const ok = statuses.filter(
 
-    (!data.complete || stale ? 'warn' : 'good');
+        r => r.ok
+
+    ).length;
+
+    $('coverage').textContent =
+
+        ok + ' of '
+
+        + statuses.length
+
+        + ' reports retrieved';
+
+    const stale =
+
+        Date.now() - date.getTime()
+
+        > 3 * 3600000;
+
+    $('status').textContent =
+
+        !data.complete
+
+            ? 'Partial feed'
+
+            : stale
+
+                ? 'Feed may be stale'
+
+                : 'Feed available';
+
+    $('status').className =
+
+        'pill '
+
+        + (
+
+            !data.complete || stale
+
+                ? 'warn'
+
+                : 'good'
+
+        );
 
 }
 
+
+// Switch categories.
 
 function setGroup(next) {
 
-  group = next;
+    group = next;
 
-  tabs.forEach(tab => {
+    tabs.forEach(t =>
 
-    tab.setAttribute(
+        t.setAttribute(
 
-      'aria-selected',
+            'aria-selected',
 
-      String(tab.dataset.group === group)
-
-    );
-
-  });
-
-  const reports = Object.keys(
-
-    data[sourceGroup()] ?? {}
-
-  ).filter(key => key !== 'bios');
-
-  $('report').replaceChildren(
-
-    option('overview', 'Overview — key stats'),
-
-    option('all', 'All reports'),
-
-    ...reports.map(key =>
-
-      option(
-
-        key,
-
-        (reportNames[key] ?? label(key)) +
-
-        (
-
-          data[sourceGroup()][key] === null
-
-          ? ' (unavailable)'
-
-          : ''
+            String(
+                t.dataset.group === group
+            )
 
         )
 
-      )
+    );
 
-    )
+    const reports = reportList();
 
-  );
+    $('report').replaceChildren(
 
-  $('report').value = 'overview';
+        option(
 
-  const teamSet = new Set(
+            'overview',
 
-    scopedRows('summary', '').flatMap(teamTokens)
+            'Overview — key stats'
 
-  );
+        ),
 
-  $('team').replaceChildren(
+        option(
 
-    option('', 'All teams'),
+            'all',
 
-    ...[...teamSet].sort().map(team =>
+            'All reports'
 
-      option(team, team)
+        ),
 
-    )
+        ...reports.map(k =>
 
-  );
+            option(
 
-  $('search').value = '';
+                k,
 
-  render();
+                (reportNames[k] ?? label(k))
+
+                + (
+
+                    data[sourceGroup()][k] === null
+
+                        ? ' (unavailable)'
+
+                        : ''
+
+                )
+
+            )
+
+        )
+
+    );
+
+    $('report').value = 'overview';
+
+    const teamSet = new Set(
+
+        scopedRows('summary', '')
+
+            .flatMap(teamTokens)
+
+    );
+
+    $('team').replaceChildren(
+
+        option('', 'All teams'),
+
+        ...[...teamSet].sort().map(t =>
+
+            option(t, t)
+
+        )
+
+    );
+
+    $('search').value = '';
+
+    render();
 
 }
 
+
+// Build a leaderboard card.
 
 function card(key, rows) {
 
-  const article = el('article', 'leader-card');
+    const article = el(
 
-  const header = el('div', 'leader-header');
+        'article',
 
-  header.append(
-
-    el('h3', '', label(key))
-
-  );
-
-  if (LOWEST.has(key)) {
-
-    header.append(
-
-      el('span', 'direction', 'Lowest')
+        'leader-card'
 
     );
 
-  }
-
-  article.append(header);
-
-  if (!rows.length) {
-
-    article.append(
-
-      el('p', 'no-rows', 'No eligible rows')
-
-    );
-
-    return article;
-
-  }
-
-  const list = el('ol', 'leader-list');
-
-  for (const row of rows.slice(0, 7)) {
-
-    const li = el('li', 'leader-row');
-
-    const idx = el(
-
-      'span',
-
-      'leader-rank',
-
-      String(row.rank)
-
-    );
-
-    const info = el('div', 'leader-identity');
-
-    info.append(
-
-      el('span', 'leader-name', nameOf(row))
-
-    );
-
-    const details = [];
-
-    if (group === 'teams') {
-
-      if (row.gamesPlayed != null) {
-
-        details.push(row.gamesPlayed + ' GP');
-
-      }
-
-    } else {
-
-      if (teamValue(row)) {
-
-        details.push(teamValue(row));
-
-      }
-
-      if (positionOf(row)) {
-
-        details.push(positionOf(row));
-
-      }
-
-      if (row.gamesPlayed != null) {
-
-        details.push(row.gamesPlayed + ' GP');
-
-      }
-
-    }
-
-    if (details.length) {
-
-      info.append(
-
-        el(
-
-          'span',
-
-          'leader-detail',
-
-          details.join(' · ')
-
-        )
-
-      );
-
-    }
-
-    const value = el(
-
-      'span',
-
-      'leader-value',
-
-      valueText(key, row.value ?? row[key])
-
-    );
-
-    value.title =
-
-      'Raw value: ' + String(row.value ?? row[key]);
-
-    li.append(idx, info, value);
-
-    list.append(li);
-
-  }
-
-  article.append(list);
-
-  return article;
-
-}
-
-
-function render() {
-
-  if (!data) {
-    return;
-  }
-
-  const report = $('report').value;
-
-  const team = $('team').value;
-
-  const query = $('search').value.trim().toLowerCase();
-
-  const host = $('leaderboards');
-
-  host.replaceChildren();
-
-  const matches = key =>
-
-    !query ||
-
-    label(key).toLowerCase().includes(query) ||
-
-    key.toLowerCase().includes(query);
-
-  let count = 0;
-
-  const groups = report === 'all'
-
-    ? Object.keys(data[sourceGroup()])
-
-      .filter(key => key !== 'bios')
-
-    : [report];
-
-  for (const currentReport of groups) {
-
-    const stats = currentReport === 'overview'
-
-      ? overview(team)
-
-      : ranksForReport(currentReport, team);
-
-    const entries = Object.entries(stats)
-
-      .filter(([key, rows]) =>
-
-        matches(key) &&
-
-        Array.isArray(rows) &&
-
-        rows.length > 0
-
-      );
-
-    if (!entries.length) {
-
-      continue;
-
-    }
-
-    const section = el('section', 'leader-section');
-
-    if (report === 'all') {
-
-      section.append(
-
-        el(
-
-          'h2',
-
-          'report-heading',
-
-          reportNames[currentReport] ??
-
-          label(currentReport)
-
-        )
-
-      );
-
-    }
-
-    const grid = el('div', 'leader-grid');
-
-    for (const [key, rows] of entries) {
-
-      grid.append(card(key, rows));
-
-      count++;
-
-    }
-
-    section.append(grid);
-
-    host.append(section);
-
-  }
-
-  $('count').textContent = nf.format(count) + ' ' +
-
-    (count === 1 ? 'leaderboard' : 'leaderboards');
-
-  let message = '';
-
-  if (
-
-    report !== 'overview' &&
-
-    report !== 'all' &&
-
-    data[sourceGroup()]?.[report] === null
-
-  ) {
-
-    const status =
-
-      data.reportStatus?.[sourceGroup()]?.[report];
-
-    message =
-
-      'This report is unavailable. ' +
-
-      (status?.error ?? '');
-
-  } else if (!data.complete) {
-
-    message =
-
-      'Some reports are unavailable. ' +
-
-      'Check reportStatus in the JSON.';
-
-  }
-
-  warn(message);
-
-  if (!count) {
-
-    host.append(
-
-      el(
+    const header = el(
 
         'div',
 
-        'empty-leaders',
-
-        'No leaderboards match your selection.'
-
-      )
+        'leader-header'
 
     );
 
-  }
+    header.append(
 
-}
+        el('h3', '', label(key))
 
+    );
 
-tabs.forEach(tab => {
+    if (LOWEST.has(key)) {
 
-  tab.onclick = () => {
+        header.append(
 
-    if (data) {
+            el(
+                'span',
+                'direction',
+                'Lowest'
+            )
 
-      setGroup(tab.dataset.group);
+        );
 
     }
 
-  };
+    article.append(header);
 
-});
+    if (!rows.length) {
 
+        article.append(
 
-$('report').onchange = render;
+            el(
+                'p',
+                'no-rows',
+                'No eligible rows'
+            )
 
-$('team').onchange = render;
+        );
 
-$('search').oninput = render;
+        return article;
 
+    }
 
-// NEW: Support the four-category JSON structure.
-// The raw reports are retained for team filtering.
+    const list = el(
 
-function normalizeFeed(json) {
+        'ol',
 
-  if (!json.rawData) {
+        'leader-list'
 
-    return json;
+    );
 
-  }
+    for (const r of rows.slice(0, 7)) {
 
-  const rankings = Object.fromEntries(
+        const li = el(
 
-    [
+            'li',
 
-      'skaters',
-      'defensemen',
-      'goalies',
-      'teams'
+            'leader-row'
 
-    ].map(group => [
+        );
 
-      group,
+        const idx = el(
 
-      json[group] ?? {}
+            'span',
 
-    ])
+            'leader-rank',
 
-  );
+            String(r.rank)
 
-  return {
+        );
 
-    ...json,
+        const info = el(
 
-    ...json.rawData,
+            'div',
 
-    rankings
+            'leader-identity'
 
-  };
+        );
+
+        info.append(
+
+            el(
+                'span',
+                'leader-name',
+                nameOf(r)
+            )
+
+        );
+
+        let sub = [];
+
+        if (group !== 'teams') {
+
+            if (teamValue(r)) {
+
+                sub.push(
+
+                    teamValue(r)
+
+                );
+
+            }
+
+            if (positionOf(r)) {
+
+                sub.push(
+
+                    positionOf(r)
+
+                );
+
+            }
+
+        }
+
+        if (sub.length) {
+
+            info.append(
+
+                el(
+
+                    'span',
+
+                    'leader-detail',
+
+                    sub.join(' · ')
+
+                )
+
+            );
+
+        }
+
+        const val = el(
+
+            'span',
+
+            'leader-value',
+
+            valueText(
+
+                key,
+
+                r.value ?? r[key],
+
+                r.formattedValue
+
+            )
+
+        );
+
+        val.title =
+
+            'Numeric value: '
+
+            + String(
+
+                r.value ?? r[key]
+
+            );
+
+        li.append(
+
+            idx,
+
+            info,
+
+            val
+
+        );
+
+        list.append(li);
+
+    }
+
+    article.append(list);
+
+    return article;
 
 }
 
 
-fetch(url, { cache: 'no-store' })
+// Render the selected leaderboards.
 
-  .then(response => {
+function render() {
+
+    if (!data) {
+
+        return;
+
+    }
+
+    const report = $('report').value;
+
+    const team = $('team').value;
+
+    const q = $('search')
+
+        .value
+
+        .trim()
+
+        .toLowerCase();
+
+    const host = $('leaderboards');
+
+    host.replaceChildren();
+
+    const matches = k =>
+
+        !q
+
+        || label(k).toLowerCase().includes(q)
+
+        || k.toLowerCase().includes(q);
+
+    let count = 0;
+
+    const groups = report === 'all'
+
+        ? (
+
+            uniqueFeed()
+
+                ? ['overview', ...reportList()]
+
+                : reportList()
+
+        )
+
+        : [report];
+
+    for (const r of groups) {
+
+        const stats = r === 'overview'
+
+            ? overview(team)
+
+            : ranksForReport(r, team);
+
+        const entries = Object.entries(stats)
+
+            .filter(([k, v]) =>
+
+                matches(k)
+
+                && Array.isArray(v)
+
+                && v.length > 0
+
+            );
+
+        if (!entries.length) {
+
+            continue;
+
+        }
+
+        const section = el(
+
+            'section',
+
+            'leader-section'
+
+        );
+
+        if (report === 'all') {
+
+            section.append(
+
+                el(
+
+                    'h2',
+
+                    'report-heading',
+
+                    r === 'overview'
+
+                        ? 'Overview — key stats'
+
+                        : reportNames[r] ?? label(r)
+
+                )
+
+            );
+
+        }
+
+        const grid = el(
+
+            'div',
+
+            'leader-grid'
+
+        );
+
+        for (const [k, v] of entries) {
+
+            grid.append(
+
+                card(k, v)
+
+            );
+
+            count++;
+
+        }
+
+        section.append(grid);
+
+        host.append(section);
+
+    }
+
+    $('count').textContent =
+
+        nf.format(count)
+
+        + ' '
+
+        + (
+
+            count === 1
+
+                ? 'leaderboard'
+
+                : 'leaderboards'
+
+        );
+
+    let message = '';
+
+    if (
+
+        report !== 'overview'
+
+        && report !== 'all'
+
+        && data[sourceGroup()]?.[report] === null
+
+    ) {
+
+        const s = data.reportStatus?.[sourceGroup()]?.[report];
+
+        message =
+
+            'This report is unavailable. '
+
+            + (s?.error ?? '');
+
+    } else if (!data.complete) {
+
+        message =
+
+            'Some reports are unavailable. '
+
+            + 'Check the report menu and reportStatus in the JSON.';
+
+    }
+
+    warn(message);
+
+    if (!count) {
+
+        host.append(
+
+            el(
+
+                'div',
+
+                'empty-leaders',
+
+                'No leaderboards match your selection.'
+
+            )
+
+        );
+
+    }
+
+}
+
+
+// Connect the controls.
+
+tabs.forEach(t =>
+
+    t.onclick = () => {
+
+        if (data) {
+
+            setGroup(t.dataset.group);
+
+        }
+
+    }
+
+);
+
+$('report').onchange =
+
+    $('team').onchange =
+
+    $('search').oninput =
+
+    () => render();
+
+
+// Normalize the JSON feed.
+
+function normalizeFeed(json) {
+
+    if (!json.rawData) {
+
+        return json;
+
+    }
+
+    const rankings = Object.fromEntries(
+
+        [
+
+            'skaters',
+
+            'defensemen',
+
+            'goalies',
+
+            'teams'
+
+        ].map(g => [
+
+            g,
+
+            json[g] ?? {}
+
+        ])
+
+    );
+
+    return {
+
+        ...json,
+
+        ...json.rawData,
+
+        rankings
+
+    };
+
+}
+
+
+// Load the JSON data.
+
+fetch(url, {
+
+    cache: 'no-store'
+
+})
+
+.then(response => {
 
     if (!response.ok) {
 
-      throw new Error('HTTP ' + response.status);
+        throw new Error(
+
+            'HTTP ' + response.status
+
+        );
 
     }
 
     return response.json();
 
-  })
+})
 
-  .then(json => {
+.then(json => {
 
     json = normalizeFeed(json);
 
-    if (!json.skaters || !json.goalies || !json.teams) {
+    if (
 
-      throw new Error('Unexpected feed format');
+        !json.skaters
+
+        || !json.goalies
+
+        || !json.teams
+
+    ) {
+
+        throw new Error(
+
+            'Unexpected feed format'
+
+        );
 
     }
 
     data = json;
 
-    for (const report of ['bios', 'summary']) {
+    for (const g of [
 
-      for (const row of data.skaters[report] ?? []) {
+        'skaters',
 
-        if (row.playerId != null && row.positionCode) {
+        'goalies',
 
-          positions.set(
+        'teams'
 
-            row.playerId,
+    ]) {
 
-            row.positionCode
+        summaryLookups[g] = new Map(
 
-          );
+            (data[g]?.summary ?? []).map(row => [
+
+                row.playerId ?? row.teamId,
+
+                row
+
+            ])
+
+        );
+
+    }
+
+    for (const report of [
+
+        'bios',
+
+        'summary'
+
+    ]) {
+
+        for (const row of data.skaters[report] ?? []) {
+
+            if (
+
+                row.playerId != null
+
+                && row.positionCode
+
+            ) {
+
+                positions.set(
+
+                    row.playerId,
+
+                    row.positionCode
+
+                );
+
+            }
 
         }
-
-      }
 
     }
 
@@ -1915,9 +2607,9 @@ fetch(url, { cache: 'no-store' })
 
     setGroup('skaters');
 
-  })
+})
 
-  .catch(error => {
+.catch(error => {
 
     $('status').textContent = 'Feed unavailable';
 
@@ -1925,29 +2617,31 @@ fetch(url, { cache: 'no-store' })
 
     warn(
 
-      'Could not load nhl-stats.json (' +
+        'Could not load nhl-stats.json ('
 
-      error.message +
+        + error.message
 
-      '). Run the GitHub Actions workflow.'
+        + '). Run the GitHub Actions workflow '
+
+        + 'and check its logs.'
 
     );
 
     $('leaderboards').replaceChildren(
 
-      el(
+        el(
 
-        'div',
+            'div',
 
-        'empty-leaders',
+            'empty-leaders',
 
-        'No feed available.'
+            'No feed available.'
 
-      )
+        )
 
     );
 
-  });
+});
 
 </script>
 
