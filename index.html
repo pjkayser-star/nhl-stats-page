@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
 
 <meta charset="utf-8">
@@ -11,6 +12,7 @@
 
 :root {
     color-scheme: dark;
+
     --navy: #101925;
     --ink: #e8eff7;
     --muted: #a7b6c8;
@@ -20,6 +22,9 @@
     --white: #15202d;
     --green: #82e4b4;
     --amber: #ffcf85;
+
+    --wild-green: #154734;
+    --wild-border: #427963;
 
     font-family: Inter, system-ui, -apple-system,
         BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -511,6 +516,52 @@ footer a {
     color: var(--blue);
 }
 
+
+/* MINNESOTA WILD HIGHLIGHTS */
+
+/* Highlight the entire card border. */
+
+.leader-card.has-wild {
+    border-color: var(--wild-border);
+}
+
+
+/* Green header on any statistic containing the Wild. */
+
+.leader-card.has-wild .leader-header {
+    background: var(--wild-green);
+    border-bottom-color: var(--wild-border);
+}
+
+
+/* Highlight the individual Wild player. */
+
+.leader-row.wild-row {
+    background: var(--wild-green);
+    border-left: 3px solid #87c9a9;
+    padding-left: 11px;
+    border-bottom-color: #38644f;
+}
+
+.leader-row.wild-row:hover {
+    background: #1e5b43;
+}
+
+.leader-row.wild-row .leader-name {
+    color: #ffffff;
+    font-weight: 750;
+}
+
+.leader-row.wild-row .leader-rank,
+.leader-row.wild-row .leader-value {
+    color: #dcf8e8;
+}
+
+.leader-row.wild-row .leader-detail {
+    color: #bfe2d0;
+}
+
+
 @media (max-width: 1050px) {
 
     .leader-grid {
@@ -602,10 +653,6 @@ footer a {
 
     .tabs {
         gap: 18px;
-    }
-
-    .leader-card {
-        min-width: 0;
     }
 
 }
@@ -795,9 +842,7 @@ footer a {
 
             <div class="field report">
 
-                <label for="report">
-                    Report
-                </label>
+                <label for="report">Report</label>
 
                 <select id="report"></select>
 
@@ -805,9 +850,7 @@ footer a {
 
             <div class="field team">
 
-                <label for="team">
-                    Team
-                </label>
+                <label for="team">Team</label>
 
                 <select id="team">
 
@@ -855,7 +898,8 @@ footer a {
             Top 7 per statistic.
             Lowest rates are marked.
             No minimum-games qualifier.
-            Ties at the cutoff are ordered by name.
+            Minnesota Wild are highlighted in green
+            and listed first on ties.
 
         </div>
 
@@ -973,13 +1017,11 @@ const labels = {
     shootingPct: 'Shooting %',
 
     hits: 'Hits',
-
     blockedShots: 'Blocked shots',
 
     timeOnIcePerGame: 'Time on ice / game',
 
     faceoffWinPct: 'Faceoff win %',
-
     penaltyMinutes: 'Penalty minutes',
 
     gameWinningGoals: 'Game-winning goals',
@@ -997,7 +1039,6 @@ const labels = {
     pointPct: 'Points %',
 
     losses: 'Losses (most)',
-
     otLosses: 'Overtime losses (most)',
 
     giveaways: 'Giveaways (most)'
@@ -1031,11 +1072,9 @@ const ratioKeys = new Set([
 const reportNames = {
 
     summary: 'Summary',
-
     bios: 'Bios',
 
     faceoffpercentages: 'Faceoff percentages',
-
     faceoffwins: 'Faceoff wins',
 
     goalsForAgainst: 'Goals for / against',
@@ -1043,9 +1082,7 @@ const reportNames = {
     realtime: 'Real-time stats',
 
     penalties: 'Penalties',
-
     penaltykill: 'Penalty kill',
-
     penaltyShots: 'Penalty shots',
 
     powerplay: 'Power play',
@@ -1053,15 +1090,12 @@ const reportNames = {
     puckPossessions: 'Puck possession',
 
     summaryshooting: 'Shooting summary',
-
     percentages: 'Percentages',
 
     scoringRates: 'Scoring rates',
-
     scoringpergame: 'Scoring per game',
 
     shootout: 'Shootout',
-
     shottype: 'Shot type',
 
     timeonice: 'Time on ice',
@@ -1071,15 +1105,12 @@ const reportNames = {
     daysrest: 'Days of rest',
 
     savesByStrength: 'Saves by strength',
-
     startedVsRelieved: 'Started vs. relieved',
 
     daysbetweengames: 'Days between games',
 
     goalsagainstbystrength: 'Goals against by strength',
-
     goalsbyperiod: 'Goals by period',
-
     goalsforbystrength: 'Goals for by strength',
 
     leadingtrailing: 'Leading / trailing',
@@ -1087,7 +1118,6 @@ const reportNames = {
     outshootoutshotby: 'Outshooting / outshot by',
 
     penaltykilltime: 'Penalty kill time',
-
     powerplaytime: 'Power play time',
 
     scoretrailfirst: 'Scored / trailed first',
@@ -1100,19 +1130,12 @@ const reportNames = {
 const LOWEST = new Set([
 
     'goalsAgainstAverage',
-
     'goalsAgainstAvg',
-
     'goalsAgainstPer60',
-
     'goalsAgainstPer60Minutes',
-
     'goalsAgainstPerGame',
-
     'shotsAgainstPer60',
-
     'shotsAgainstPer60Minutes',
-
     'shotsAgainstPerGame'
 
 ]);
@@ -1143,7 +1166,6 @@ const METADATA = new Set([
     'isRookie',
 
     'jerseyNumber',
-
     'rank',
 
     'season',
@@ -1158,7 +1180,7 @@ const METADATA = new Set([
 ]);
 
 
-// Overview fallback for older JSON feeds.
+// Fallback for older versions of the JSON feed.
 
 const OVERVIEW = {
 
@@ -1229,8 +1251,6 @@ let positions = new Map();
 
 let summaryLookups = {};
 
-
-// Create HTML elements.
 
 function el(tag, className, text) {
 
@@ -1304,6 +1324,61 @@ function teamTokens(r) {
         .map(x => x.trim())
 
         .filter(Boolean);
+
+}
+
+
+// Identify Minnesota Wild players and teams.
+
+function isWild(r) {
+
+    if (r.isWild === true) {
+
+        return true;
+
+    }
+
+    if (
+
+        [r.teamAbbrevs, r.teamAbbrev]
+
+            .some(x =>
+
+                /\bMIN\b/i.test(
+
+                    String(x ?? '')
+
+                )
+
+            )
+
+    ) {
+
+        return true;
+
+    }
+
+    return [
+
+        'minnesota wild',
+
+        'wild'
+
+    ].includes(
+
+        String(
+
+            r.teamFullName
+            ?? r.teamName
+            ?? ''
+
+        )
+
+            .trim()
+
+            .toLowerCase()
+
+    );
 
 }
 
@@ -1388,11 +1463,9 @@ function label(k) {
 }
 
 
-// Format values for display.
+// Format values.
 
 function valueText(key, v, formatted) {
-
-    // Use the formatted value from the JSON first.
 
     if (typeof formatted === 'string') {
 
@@ -1406,15 +1479,11 @@ function valueText(key, v, formatted) {
 
     }
 
-    // Format percentages to two decimal places.
-
     if (ratioKeys.has(key)) {
 
         return (v * 100).toFixed(2) + '%';
 
     }
-
-    // Format time on ice as MM:SS.
 
     if (
         /^(?:[a-z]*timeonice|[a-z]*toi)(?:ev|pp|sh|ot)?(?:pergame|pershift)?$/i.test(key)
@@ -1425,28 +1494,28 @@ function valueText(key, v, formatted) {
         return (
 
             String(
+
                 Math.floor(seconds / 60)
+
             ).padStart(2, '0')
 
             + ':'
 
             + String(
+
                 seconds % 60
+
             ).padStart(2, '0')
 
         );
 
     }
 
-    // Keep whole numbers as whole numbers.
-
     if (Number.isInteger(v)) {
 
         return nf.format(v);
 
     }
-
-    // Format fractional numbers to two places.
 
     return v.toFixed(2);
 
@@ -1589,7 +1658,7 @@ function sortText(x, y) {
 }
 
 
-// Rank statistics when a team is selected.
+// Rank statistics with Minnesota Wild priority on ties.
 
 function rank(rows, key) {
 
@@ -1618,6 +1687,12 @@ function rank(rows, key) {
                     : b[key] - a[key]
 
             )
+
+            // Minnesota Wild first when values are tied.
+
+            || Number(isWild(b)) - Number(isWild(a))
+
+            // Other ties are alphabetical.
 
             || sortText(
                 nameOf(a),
@@ -1660,7 +1735,9 @@ function rank(rows, key) {
 
                 value: r[key],
 
-                rank: place
+                rank: place,
+
+                isWild: isWild(r)
 
             };
 
@@ -1732,8 +1809,6 @@ function ranksForReport(report, team) {
 }
 
 
-// Overview rankings.
-
 function overview(team) {
 
     const saved = data.rankings?.[group]?.overview;
@@ -1803,8 +1878,6 @@ function warn(message) {
 
 }
 
-
-// Update the summary information.
 
 function updateMeta() {
 
@@ -1938,8 +2011,6 @@ function updateMeta() {
 }
 
 
-// Switch categories.
-
 function setGroup(next) {
 
     group = next;
@@ -2031,15 +2102,23 @@ function setGroup(next) {
 }
 
 
-// Build a leaderboard card.
+// Display leaderboard cards.
 
 function card(key, rows) {
+
+    // Color the card green if a Wild player appears.
+
+    const hasWild = rows.slice(0, 7).some(isWild);
 
     const article = el(
 
         'article',
 
-        'leader-card'
+        'leader-card' + (
+
+            hasWild ? ' has-wild' : ''
+
+        )
 
     );
 
@@ -2099,11 +2178,17 @@ function card(key, rows) {
 
     for (const r of rows.slice(0, 7)) {
 
+        // Highlight each Minnesota Wild player.
+
         const li = el(
 
             'li',
 
-            'leader-row'
+            'leader-row' + (
+
+                isWild(r) ? ' wild-row' : ''
+
+            )
 
         );
 
@@ -2227,8 +2312,6 @@ function card(key, rows) {
 
 }
 
-
-// Render the selected leaderboards.
 
 function render() {
 
@@ -2429,7 +2512,7 @@ function render() {
 }
 
 
-// Connect the controls.
+// Connect controls.
 
 tabs.forEach(t =>
 
@@ -2499,7 +2582,7 @@ function normalizeFeed(json) {
 }
 
 
-// Load the JSON data.
+// Load the data.
 
 fetch(url, {
 
