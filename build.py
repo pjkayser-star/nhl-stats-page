@@ -47,7 +47,7 @@ def now_iso():
 
 
 def fetch(url):
-    """Retry temporary failures; never retry a permanent 4xx error."""
+    """Retry temporary failures."""
 
     for attempt in range(3):
         try:
@@ -65,7 +65,9 @@ def fetch(url):
             return payload
 
         except HTTPError as exc:
+
             if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+
                 detail = exc.read(500).decode(
                     'utf-8',
                     errors='replace'
@@ -84,6 +86,7 @@ def fetch(url):
             )
 
         except (URLError, TimeoutError, json.JSONDecodeError):
+
             if attempt == 2:
                 raise
 
@@ -162,9 +165,7 @@ def read_report(
                 or not isinstance(total, int)
                 or total < 0
             ):
-                raise ValueError(
-                    'Missing or invalid total row count'
-                )
+                raise ValueError('Missing or invalid total row count')
 
             if total >= 10000:
                 raise ValueError(
@@ -243,7 +244,7 @@ LOWEST_FIRST = {
 }
 
 
-# Metadata fields that should not be ranked.
+# Metadata that should not be ranked.
 
 META_FIELDS = {
     'age',
@@ -272,8 +273,6 @@ META_FIELDS = {
     'gameDate'
 }
 
-
-# Primary overview statistics.
 
 OVERVIEW = {
     'skaters': [
@@ -390,8 +389,6 @@ EXCLUDED_KEYS = {
 }
 
 
-# Remove specific shot types.
-
 SHOT_TYPES = (
     'wrist',
     'slap',
@@ -408,7 +405,7 @@ SHOT_TYPES = (
 )
 
 
-# Equivalent names used to eliminate duplicate statistics.
+# Equivalent statistic names.
 
 STAT_ALIASES = {
     'ppgoals': 'ppgoals',
@@ -458,6 +455,7 @@ STAT_ALIASES = {
 
 
 def normalized_key(key):
+
     return re.sub(
         r'[^a-z0-9]',
         '',
@@ -509,22 +507,14 @@ def excluded_stat(key, group, additional):
     ):
         return True
 
-    # Remove all faceoff statistics.
-
     if 'faceoff' in k:
         return True
-
-    # Remove shootout statistics.
 
     if 'shootout' in k and 'outshootoutshot' not in k:
         return True
 
-    # Remove primary and secondary assist breakdowns.
-
     if 'primaryassist' in k or 'secondaryassist' in k:
         return True
-
-    # Remove shot-type breakdowns.
 
     if any(kind in k for kind in SHOT_TYPES) and any(
         word in k
@@ -551,8 +541,6 @@ def clean_reports(reports, group, additional):
         for k in additional
     }
 
-    # Remove the excluded fields from raw data.
-
     for report, rows in reports.items():
 
         if rows is not None:
@@ -570,7 +558,7 @@ def clean_reports(reports, group, additional):
                 for row in rows
             ]
 
-    # Give the summary and real-time reports priority.
+    # Summary and real-time reports have priority.
 
     order = sorted(
         reports,
@@ -610,8 +598,6 @@ def clean_reports(reports, group, additional):
                 stat_identity(key, group),
                 (report, key)
             )
-
-    # Keep each numeric statistic in only one source report.
 
     for report in order:
 
@@ -757,7 +743,31 @@ def eligible_rows(rows, group, positions, summary):
         yield row
 
 
-# Generate the top-seven rankings.
+# Identify Minnesota Wild players and teams.
+
+def is_wild(row):
+
+    for field in ('teamAbbrevs', 'teamAbbrev'):
+
+        if re.search(
+            r'\bMIN\b',
+            str(row.get(field) or ''),
+            re.IGNORECASE
+        ):
+            return True
+
+    return str(
+        row.get('teamFullName')
+        or row.get('teamName')
+        or ''
+    ).strip().casefold() in {
+        'minnesota wild',
+        'wild'
+    }
+
+
+# Generate top-seven rankings.
+# Minnesota Wild players take priority on exact ties.
 
 def rank_rows(rows, key, positions):
 
@@ -773,7 +783,13 @@ def rank_rows(rows, key, positions):
     candidates.sort(
         key=lambda row: (
             row[key] if ascending else -row[key],
+
+            # Wild players first on tied statistics.
+            not is_wild(row),
+
+            # All other ties are alphabetical.
             name_of(row).casefold(),
+
             str(
                 row.get('playerId')
                 or row.get('teamId')
@@ -799,7 +815,8 @@ def rank_rows(rows, key, positions):
             'rank': rank,
             'name': name_of(row),
             'value': value,
-            key: value
+            key: value,
+            'isWild': is_wild(row)
         }
 
         # Format time on ice as MM:SS.
@@ -822,7 +839,7 @@ def rank_rows(rows, key, positions):
                 f'{minutes:02d}:{remaining:02d}'
             )
 
-        # Format percentage statistics.
+        # Format percentages.
 
         elif normalized_key(key) in {
             'savepct',
@@ -841,7 +858,7 @@ def rank_rows(rows, key, positions):
                 f'{value * 100:.2f}%'
             )
 
-        # Format decimal statistics to two decimal places.
+        # Format decimal statistics to two places.
 
         elif isinstance(value, float):
 
@@ -851,8 +868,6 @@ def rank_rows(rows, key, positions):
             item['formattedValue'] = (
                 f'{value:.2f}'
             )
-
-        # Include player and team identity information.
 
         for field in (
             'playerId',
@@ -880,7 +895,7 @@ def rank_rows(rows, key, positions):
     return leaders
 
 
-# Create separate rankings for all four categories.
+# Generate the four categories.
 
 def raw_rankings(output):
 
@@ -991,9 +1006,6 @@ def raw_rankings(output):
 
             report, key = location
 
-            # Move the statistic into overview.
-            # Do not create a duplicate list.
-
             if key in by_report[report]:
 
                 overview[key] = (
@@ -1015,7 +1027,7 @@ def raw_rankings(output):
     return result, sources
 
 
-# Download the NHL data.
+# Download NHL statistics.
 
 def collect(config, get=fetch, pause=time.sleep):
 
@@ -1159,8 +1171,6 @@ def collect(config, get=fetch, pause=time.sleep):
                     flush=True
                 )
 
-    # Remove unwanted and duplicate stats.
-
     for group in GROUPS:
 
         clean_reports(
@@ -1168,8 +1178,6 @@ def collect(config, get=fetch, pause=time.sleep):
             group,
             additional
         )
-
-    # Generate all rankings.
 
     output['rankings'], output['statSources'] = (
         raw_rankings(output)
@@ -1179,7 +1187,10 @@ def collect(config, get=fetch, pause=time.sleep):
         'limit': 7,
         'scope': 'league',
         'lowerIsBetter': sorted(LOWEST_FIRST),
-        'ties': 'shared rank, alphabetical name then ID at cutoff',
+        'ties': (
+            'shared rank; Minnesota Wild first, '
+            'then alphabetical name and ID at cutoff'
+        ),
         'minimumGames': None
     }
 
@@ -1230,8 +1241,6 @@ def public_feed(data):
 
     output['schemaVersion'] = 3
 
-    # Include cleaned source data without unwanted statistics.
-
     output['rawData'] = {
         group: data[group]
         for group in (
@@ -1281,8 +1290,6 @@ def main():
         collect(config)
     )
 
-    # Create the GitHub Pages output directory.
-
     args.output.mkdir(
         parents=True,
         exist_ok=True
@@ -1304,8 +1311,6 @@ def main():
 
     temp.replace(target)
 
-    # Locate the HTML file.
-
     html_source = ROOT / 'site' / 'index.html'
 
     if not html_source.exists():
@@ -1317,8 +1322,6 @@ def main():
             'Cannot locate index.html '
             'in site/ or repository root'
         )
-
-    # Copy the HTML into the deployment directory.
 
     shutil.copy2(
         html_source,
