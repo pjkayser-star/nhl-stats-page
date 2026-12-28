@@ -16,7 +16,12 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://api.nhle.com/stats/rest/en'
-GROUPS = {'skaters': 'skater', 'goalies': 'goalie', 'teams': 'team'}
+
+GROUPS = {
+    'skaters': 'skater',
+    'goalies': 'goalie',
+    'teams': 'team'
+}
 
 
 def season_id(value, now=None):
@@ -64,12 +69,18 @@ def fetch(url):
                 detail = exc.read(500).decode(
                     'utf-8', errors='replace'
                 ).strip()
+
                 raise ValueError(
                     f'HTTP {exc.code}: {detail or exc.reason}'
                 ) from exc
 
             retry_after = exc.headers.get('Retry-After', '')
-            delay = min(60, int(retry_after)) if retry_after.isdigit() else 3 * (attempt + 1)
+
+            delay = (
+                min(60, int(retry_after))
+                if retry_after.isdigit()
+                else 3 * (attempt + 1)
+            )
 
         except (URLError, TimeoutError, json.JSONDecodeError):
             if attempt == 2:
@@ -1216,19 +1227,19 @@ def stat_title(key):
     return title[:1].upper() + title[1:]
 
 
-def unique_title(title, key, used):
+def unique_title(title, key, used, separator=" "):
 
     """Avoid overwriting different fields with the same title."""
 
     candidate = title
 
     if candidate in used:
-        candidate = f'{title} ({key})'
+        candidate = f'{title}{separator}({key})'
 
     suffix = 2
 
     while candidate in used:
-        candidate = f'{title} ({key}) {suffix}'
+        candidate = f'{title}{separator}({key}){separator}{suffix}'
         suffix += 1
 
     used.add(candidate)
@@ -1239,27 +1250,22 @@ def unique_title(title, key, used):
 # =====================================================
 # DATALINQ JSON TREE
 #
-# Skaters
-#   POINTS
-#     Player 1
-#     Player 2
-#     Player 3
-#     Player 4
-#     Player 5
-#     Player 6
-#     Player 7
+# JSON:
+#   Skaters
+#     SHOTS_ON_GOAL
+#       Player 1
+#       Player 2
 #
-# All statistic titles are UPPERCASE.
-# Defensemen and Goalies also use Player 1-7.
-# Teams use Team 1-7.
+# Website:
+#   SHOTS ON GOAL
 #
-# The previous reverse JSON key ordering is retained.
-# Actual player rankings are not reversed.
+# JSON uses uppercase statistic titles with underscores.
+# Website retains uppercase statistic titles with spaces.
 # =====================================================
 
 def public_feed(data):
 
-    """Publish category -> uppercase statistic -> numbered top-seven slots."""
+    """Publish category -> statistic -> numbered top-seven slots."""
 
     output = {}
 
@@ -1274,6 +1280,7 @@ def public_feed(data):
         'categories': dict(CATEGORY_TITLES),
         'reports': {},
         'statistics': {},
+        'statisticLabels': {},
         'reportStats': {},
         'entryLabels': entry_labels,
     }
@@ -1286,10 +1293,12 @@ def public_feed(data):
 
         report_map = {}
         stat_map = {}
+        stat_labels = {}
         report_stats = {}
 
         used_reports = set()
         used_stats = set()
+        used_json_stats = set()
 
         # Publish every statistic directly beneath its category.
         # Keep report membership for website filtering.
@@ -1313,8 +1322,7 @@ def public_feed(data):
 
             for key, leaders in stats.items():
 
-                # Convert all statistic titles to UPPERCASE.
-                # The website uses these same titles.
+                # Original readable title for the webpage.
 
                 title = unique_title(
                     stat_title(key).upper(),
@@ -1322,15 +1330,26 @@ def public_feed(data):
                     used_stats
                 )
 
-                stat_map[key] = title
+                # Replace spaces with underscores ONLY
+                # for the JSON / DataLinq key.
+
+                json_title = unique_title(
+                    re.sub(r'\s+', '_', title),
+                    re.sub(r'\s+', '_', key.upper()),
+                    used_json_stats,
+                    separator='_'
+                )
+
+                stat_map[key] = json_title
+
+                stat_labels[key] = title
 
                 # Number by list position, not shared rank.
                 # Preserve all tied players.
                 # Retain previous JSON key ordering.
 
-                category[title] = {
+                category[json_title] = {
                     f'{entry_labels[group]} {i}': row
-
                     for i, row in reversed(
                         list(
                             enumerate(
@@ -1343,6 +1362,7 @@ def public_feed(data):
 
         tree_names['reports'][group] = report_map
         tree_names['statistics'][group] = stat_map
+        tree_names['statisticLabels'][group] = stat_labels
         tree_names['reportStats'][group] = report_stats
 
     output.update({
@@ -1357,7 +1377,7 @@ def public_feed(data):
         )
     })
 
-    output['schemaVersion'] = 5
+    output['schemaVersion'] = 6
     output['treeNames'] = tree_names
 
     # Preserve source data for website filtering and sorting.
