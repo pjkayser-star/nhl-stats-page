@@ -302,9 +302,7 @@ def clean_reports(reports, group, additional):
 
 
 def is_defense(position):
-    return str(position or '').strip().upper() in {
-        'D','LD','RD','DEF','DEFENSE','DEFENCE','DEFENSEMAN','DEFENCEMAN'
-    }
+    return str(position or '').strip().upper() in {'D','LD','RD','DEF','DEFENSE','DEFENCE','DEFENSEMAN','DEFENCEMAN'}
 
 
 def name_of(row):
@@ -354,45 +352,28 @@ def is_wild(row):
 def rank_rows(rows, key, positions):
     candidates = [row for row in rows if numeric(row.get(key)) and name_of(row)]
     ascending = key in LOWEST_FIRST
-
     candidates.sort(key=lambda row: (
         row[key] if ascending else -row[key],
         not is_wild(row),
         name_of(row).casefold(),
         str(row.get('playerId') or row.get('teamId') or '')
     ))
-
     leaders = []
     rank = 0
     previous = None
-
     for i, row in enumerate(candidates[:7]):
         value = row[key]
-
         if i == 0 or value != previous:
             rank = i+1
-
         previous = value
-
-        item = {
-            'rank': rank,
-            'name': name_of(row),
-            'value': value,
-            key: value,
-            'isWild': is_wild(row)
-        }
-
-        # NHL time-on-ice fields are durations in seconds.
-        # Keep numeric values intact for sorting and existing consumers.
-        # Supply display text for DataLinq.
-        if value >= 0 and re.fullmatch(
-            r'(?:[a-z]*timeonice|[a-z]*toi)(?:ev|pp|sh|ot)?(?:pergame|pershift)?',
-            key.lower()
-        ):
+        item = {'rank': rank, 'name': name_of(row), 'value': value, key: value,
+                'isWild': is_wild(row)}
+        # NHL time-on-ice fields are durations in seconds. Keep numeric values
+        # intact for sorting and existing consumers; supply display text for DataLinq.
+        if value >= 0 and re.fullmatch(r'(?:[a-z]*timeonice|[a-z]*toi)(?:ev|pp|sh|ot)?(?:pergame|pershift)?', key.lower()):
             seconds = math.floor(value + 0.5)
             minutes, remaining = divmod(seconds, 60)
             item['formattedValue'] = f'{minutes:02d}:{remaining:02d}'
-
         elif normalized_key(key) in {
             'savepct', 'savepercentage', 'powerplaypct', 'powerplaypercentage',
             'penaltykillpct', 'penaltykillpercentage', 'pointpct',
@@ -400,27 +381,19 @@ def rank_rows(rows, key, positions):
         }:
             # Preserve the original fraction; display it as a percentage.
             item['formattedValue'] = f'{value * 100:.2f}%'
-
         elif isinstance(value, float):
             # Round only published leaderboard values, after sorting and ranking.
             # The rawData source retains full precision for team-filtered rankings.
             item['value'] = item[key] = round(value, 2)
             item['formattedValue'] = f'{value:.2f}'
-
-        for field in (
-            'playerId', 'teamId', 'skaterFullName', 'goalieFullName',
-            'teamFullName', 'teamAbbrevs', 'teamAbbrev'
-        ):
+        for field in ('playerId', 'teamId', 'skaterFullName', 'goalieFullName',
+                      'teamFullName', 'teamAbbrevs', 'teamAbbrev'):
             if field in row:
                 item[field] = row[field]
-
         position = position_of(row, positions)
-
         if position:
             item['positionCode'] = position
-
         leaders.append(item)
-
     return leaders
 
 
@@ -428,172 +401,90 @@ def raw_rankings(output):
     positions = build_positions(output['skaters'])
     result = {}
     sources = {}
-
     for group in ('skaters', 'defensemen', 'goalies', 'teams'):
         source_group = 'skaters' if group == 'defensemen' else group
         source = output[source_group]
         id_key = 'teamId' if group == 'teams' else 'playerId'
-
-        summary = {
-            row[id_key]: row
-            for row in source.get('summary') or []
-            if id_key in row
-        }
-
+        summary = {row[id_key]: row for row in source.get('summary') or [] if id_key in row}
         by_report = {}
         owner = {}
-
         for report, raw in source.items():
             if raw is None:
                 by_report[report] = None
                 continue
-
             if report == 'bios':
                 continue
-
             rows = list(eligible_rows(raw, group, positions, summary))
-
-            keys = sorted({
-                k for r in raw for k, v in r.items()
-                if stat_key(k) and numeric(v)
-            })
-
+            keys = sorted({k for r in raw for k, v in r.items() if stat_key(k) and numeric(v)})
             by_report[report] = {}
-
             for key in keys:
                 identity = stat_identity(key, source_group)
-
                 if identity in owner:
                     continue
-
                 owner[identity] = (report, key)
                 by_report[report][key] = rank_rows(rows, key, positions)
 
         overview = {}
-
-        stat_sources = {
-            key: report for report, key in owner.values()
-        }
-
+        stat_sources = {key: report for report, key in owner.values()}
         for _, requested_key in OVERVIEW[source_group]:
             location = owner.get(stat_identity(requested_key, source_group))
-
             if location is None:
                 continue
-
             report, key = location
-
             # Move, do not copy, the top-seven list into overview.
             if key in by_report[report]:
                 overview[key] = by_report[report].pop(key)
-
         result[group] = {'overview': overview}
-
-        result[group].update({
-            r: v for r, v in by_report.items()
-            if v is None or v
-        })
-
+        result[group].update({r: v for r, v in by_report.items() if v is None or v})
         sources[group] = stat_sources
-
     return result, sources
 
 
 def collect(config, get=fetch, pause=time.sleep):
     season = season_id(config['season'])
     game_type = int(config['gameTypeId'])
-
     if game_type not in (2, 3):
-        raise ValueError(
-            'NHL season-stat reports accept gameTypeId 2 (regular season) or 3 (playoffs)'
-        )
-
+        raise ValueError('NHL season-stat reports accept gameTypeId 2 (regular season) or 3 (playoffs)')
     requested = config['reports']
     skip = SKIP_REPORTS | config_names(config, 'excludeReports')
     additional = config_names(config, 'excludeStats')
-
     if 'summary' in skip:
         raise ValueError('The summary report is required and cannot be excluded')
-
     for group in GROUPS:
         if group not in requested or 'summary' not in requested[group]:
             raise ValueError(f'{group} must include summary')
-
-    output = {
-        'schemaVersion': 1,
-        'source': BASE,
-        'seasonId': season,
-        'gameTypeId': game_type,
-        'generatedAtUtc': None,
-        'complete': True,
-        'reportStatus': {},
-        'skaters': {},
-        'goalies': {},
-        'teams': {}
-    }
-
+    output = {'schemaVersion': 1, 'source': BASE, 'seasonId': season,
+              'gameTypeId': game_type, 'generatedAtUtc': None,
+              'complete': True, 'reportStatus': {}, 'skaters': {}, 'goalies': {}, 'teams': {}}
     for group in GROUPS:
         output['reportStatus'][group] = {}
-
         for name in dict.fromkeys(requested[group]):
             key = f'{group}/{name}'
-
             if normalized_key(name) in skip:
                 print(f'SKIP {key}: excluded report', flush=True)
                 continue
-
             try:
-                rows = read_report(
-                    group, name, season, game_type, get, pause
-                )
-
+                rows = read_report(group, name, season, game_type, get, pause)
             except (HTTPError, URLError, TimeoutError, ValueError, OSError) as exc:
                 print(f'ERROR {key}: {exc}', file=sys.stderr, flush=True)
-
                 if name == 'summary' or config.get('strictReports', False):
-                    raise RuntimeError(
-                        f'Required report {key} failed; refusing deployment'
-                    ) from exc
-
+                    raise RuntimeError(f'Required report {key} failed; refusing deployment') from exc
                 output[group][name] = None
                 output['complete'] = False
-
-                output['reportStatus'][group][name] = {
-                    'ok': False,
-                    'rows': None,
-                    'error': str(exc)
-                }
-
+                output['reportStatus'][group][name] = {'ok': False, 'rows': None, 'error': str(exc)}
             else:
                 output[group][name] = rows
-
-                output['reportStatus'][group][name] = {
-                    'ok': True,
-                    'rows': len(rows),
-                    'fetchedAtUtc': now_iso()
-                }
-
+                output['reportStatus'][group][name] = {'ok': True, 'rows': len(rows), 'fetchedAtUtc': now_iso()}
                 print(f'OK {key}: {len(rows)} rows', flush=True)
-
     for group in GROUPS:
         clean_reports(output[group], group, additional)
-
     output['rankings'], output['statSources'] = raw_rankings(output)
-
-    output['rankingMeta'] = {
-        'limit': 7,
-        'scope': 'league',
-        'lowerIsBetter': sorted(LOWEST_FIRST),
-        'ties': 'shared rank; Minnesota Wild first, then alphabetical name and ID at cutoff',
-        'minimumGames': None
-    }
-
+    output['rankingMeta'] = {'limit': 7, 'scope': 'league', 'lowerIsBetter': sorted(LOWEST_FIRST), 'ties': 'shared rank; Minnesota Wild first, then alphabetical name and ID at cutoff', 'minimumGames': None}
     output['generatedAtUtc'] = now_iso()
-
     return output
 
 
-# Display titles used by the website and the public DataLinq tree.
+# Display titles used by the website and public DataLinq tree.
 
 CATEGORY_TITLES = {
     'skaters': 'Skaters',
@@ -678,171 +569,114 @@ REPORT_TITLES = {
 def stat_title(key):
     if key in STAT_TITLES:
         return STAT_TITLES[key]
-
     title = re.sub(r'([a-z0-9])([A-Z])', r'\1 \2', key)
     title = re.sub(r'\bPct\b', '%', title)
-
     return title[:1].upper() + title[1:]
 
 
 def unique_title(title, key, used):
     """Avoid overwriting different fields that happen to share a display title."""
     candidate = title
-
     if candidate in used:
         candidate = f'{title} ({key})'
-
     suffix = 2
-
     while candidate in used:
         candidate = f'{title} ({key}) {suffix}'
         suffix += 1
-
     used.add(candidate)
-
     return candidate
 
 
 def public_feed(data):
-    """Publish readable category, report and stat names without duplicating lists."""
+    """Publish category -> statistic -> named top-seven slots."""
     output = {}
-
+    entry_labels = {
+        'skaters': 'Skater',
+        'defensemen': 'Defenseman',
+        'goalies': 'Goalie',
+        'teams': 'Team',
+    }
     tree_names = {
         'categories': dict(CATEGORY_TITLES),
         'reports': {},
         'statistics': {},
+        'reportStats': {},
+        'entryLabels': entry_labels,
     }
 
     for group, category_title in CATEGORY_TITLES.items():
         ranks = data['rankings'][group]
-
-        output[category_title] = {}
-
+        category = output[category_title] = {}
         report_map = {}
         stat_map = {}
-
+        report_stats = {}
         used_reports = set()
         used_stats = set()
 
-        # Overview first, followed by all remaining unique report leaderboards.
+        # Publish each statistic once, directly beneath its category.
+        # Retain report membership separately for the website's report menu.
         for report, stats in ranks.items():
-
-            report_title = unique_title(
+            report_map[report] = unique_title(
                 REPORT_TITLES.get(report, stat_title(report)),
                 report,
                 used_reports
             )
-
-            report_map[report] = report_title
-
             if stats is None:
-                output[category_title][report_title] = None
+                report_stats[report] = None
                 continue
 
-            readable_stats = {}
-
+            report_stats[report] = list(stats)
             for key, leaders in stats.items():
-                title = unique_title(
-                    stat_title(key), key, used_stats
-                )
-
+                title = unique_title(stat_title(key), key, used_stats)
                 stat_map[key] = title
-                readable_stats[title] = leaders
 
-            output[category_title][report_title] = readable_stats
+                # Number by slot, not shared rank: tied players must never
+                # overwrite each other, including when Minnesota sorts first.
+                category[title] = {
+                    f'{entry_labels[group]} {i}': row
+                    for i, row in enumerate(leaders[:7], start=1)
+                }
 
         tree_names['reports'][group] = report_map
         tree_names['statistics'][group] = stat_map
+        tree_names['reportStats'][group] = report_stats
 
     output.update({
         k: v for k, v in data.items()
-        if k not in (
-            'skaters',
-            'goalies',
-            'teams',
-            'rankings',
-            'schemaVersion'
-        )
+        if k not in ('skaters', 'goalies', 'teams', 'rankings', 'schemaVersion')
     })
-
-    output['schemaVersion'] = 4
+    output['schemaVersion'] = 5
     output['treeNames'] = tree_names
 
-    # Keep the raw source keys and values unchanged for filtering and sorting.
+    # Preserve source data and IDs used by filtering and sorting.
     output['rawData'] = {
-        group: data[group]
-        for group in ('skaters', 'goalies', 'teams')
+        group: data[group] for group in ('skaters', 'goalies', 'teams')
     }
-
     return output
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-
-    parser.add_argument(
-        '--config',
-        type=Path,
-        default=ROOT/'config.json'
-    )
-
-    parser.add_argument(
-        '--output',
-        type=Path,
-        default=ROOT/'dist'
-    )
-
+    parser.add_argument('--config', type=Path, default=ROOT/'config.json')
+    parser.add_argument('--output', type=Path, default=ROOT/'dist')
     args = parser.parse_args()
-
-    config = json.loads(
-        args.config.read_text(encoding='utf-8')
-    )
-
+    config = json.loads(args.config.read_text(encoding='utf-8'))
     print('Starting NHL stats build...', flush=True)
-
     data = public_feed(collect(config))
-
     args.output.mkdir(parents=True, exist_ok=True)
-
     target = args.output/'nhl-stats.json'
     temp = target.with_suffix('.tmp')
-
-    temp.write_text(
-        json.dumps(
-            data,
-            ensure_ascii=False,
-            allow_nan=False,
-            separators=(',', ':')
-        ),
-        encoding='utf-8'
-    )
-
+    temp.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')), encoding='utf-8')
     temp.replace(target)
-
     html_source = ROOT/'site'/'index.html'
-
     if not html_source.exists():
         html_source = ROOT/'index.html'
-
     if not html_source.exists():
-        raise FileNotFoundError(
-            'Cannot locate index.html in site/ or repository root'
-        )
-
-    shutil.copy2(
-        html_source,
-        args.output/'index.html'
-    )
-
-    print(
-        f'Published build: {target} ({target.stat().st_size:,} bytes)'
-    )
-
+        raise FileNotFoundError('Cannot locate index.html in site/ or repository root')
+    shutil.copy2(html_source, args.output/'index.html')
+    print(f'Published build: {target} ({target.stat().st_size:,} bytes)')
     if not data['complete']:
-        print(
-            '::warning::Some optional reports failed; see reportStatus in the feed.'
-        )
-
+        print('::warning::Some optional reports failed; see reportStatus in the feed.')
     print('NHL stats build complete.', flush=True)
 
 
