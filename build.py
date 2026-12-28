@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://api.nhle.com/stats/rest/en'
+
 GROUPS = {
     'skaters': 'skater',
     'goalies': 'goalie',
@@ -183,6 +184,8 @@ def read_report(group, name, season, game_type, get=fetch, pause=time.sleep):
 
         raise ValueError('Too many pages')
 
+    # Retry the entire report if the NHL API changes during pagination.
+
     for attempt in range(4):
         try:
             return read_once()
@@ -320,7 +323,7 @@ SKIP_REPORTS = {
 }
 
 
-# Excluded statistics and equivalent API spellings.
+# Excluded statistics.
 
 EXCLUDED_KEYS = {
     'shootingpct',
@@ -375,7 +378,7 @@ SHOT_TYPES = (
 )
 
 
-# Equivalent statistic names.
+# Equivalent statistic names used to remove duplicates.
 
 STAT_ALIASES = {
     'ppgoals': 'ppgoals',
@@ -600,6 +603,62 @@ def name_of(row):
     )
 
 
+# Read individual name components from NHL data.
+
+def name_component(value):
+    """Read a plain or localized NHL player name component."""
+
+    if isinstance(value, dict):
+        value = value.get('default')
+
+    return value.strip() if isinstance(value, str) else ''
+
+
+# Separate first and last names.
+# Preserve compound and hyphenated last names whenever possible.
+
+def player_name_parts(row):
+    """Prefer supplied name components; otherwise preserve compound surnames."""
+
+    first = name_component(
+        row.get('firstName')
+    )
+
+    last = name_component(
+        row.get('lastName')
+    )
+
+    if first and last:
+        return first, last
+
+    full = name_of(row).strip()
+
+    parts = full.split(maxsplit=1)
+
+    fallback_first = (
+        parts[0]
+        if parts
+        else ''
+    )
+
+    fallback_last = (
+        parts[1]
+        if len(parts) > 1
+        else ''
+    )
+
+    if first and full.startswith(first + ' '):
+        return first, full[len(first):].strip()
+
+    if last and full.endswith(' ' + last):
+        return full[:-len(last)].strip(), last
+
+    return (
+        first or fallback_first,
+        last or fallback_last
+    )
+
+
 def position_of(row, positions):
     return (
         row.get('positionCode')
@@ -623,7 +682,11 @@ def build_positions(skaters):
 
 
 def eligible_rows(rows, group, positions, summary):
-    id_key = 'teamId' if group == 'teams' else 'playerId'
+    id_key = (
+        'teamId'
+        if group == 'teams'
+        else 'playerId'
+    )
 
     identity_fields = (
         'skaterFullName',
@@ -632,11 +695,16 @@ def eligible_rows(rows, group, positions, summary):
         'playerName',
         'teamAbbrevs',
         'teamAbbrev',
-        'positionCode'
+        'positionCode',
+        'firstName',
+        'lastName'
     )
 
     for row in rows or []:
-        fallback = summary.get(row.get(id_key), {})
+        fallback = summary.get(
+            row.get(id_key),
+            {}
+        )
 
         row = {
             **{
@@ -681,8 +749,9 @@ def is_wild(row):
 
 
 # Create the top-seven leaderboard for each statistic.
+# Minnesota Wild players are placed first when statistics are tied.
 
-def rank_rows(rows, key, positions):
+def rank_rows(rows, key, positions, group=None):
     candidates = [
         row
         for row in rows
@@ -725,7 +794,9 @@ def rank_rows(rows, key, positions):
         }
 
         # Format time on ice as minutes and seconds.
-        # Example: 10110 seconds becomes 168:30.
+        #
+        # Example:
+        # 10110 seconds becomes 168:30.
 
         if value >= 0 and re.fullmatch(
             r'(?:[a-z]*timeonice|[a-z]*toi)'
@@ -764,14 +835,8 @@ def rank_rows(rows, key, positions):
 
             item['formattedValue'] = f'{value:.2f}'
 
-        # NEW:
-        # The primary value is now ready for DataLinq.
-        #
-        # value:          "168:30"
-        # numericValue:   10110
-        # formattedValue: "168:30"
-        #
-        # Whole-number statistics remain numeric.
+        # Make value display-ready for DataLinq.
+        # Preserve the corresponding numeric value.
 
         item['numericValue'] = item['value']
 
@@ -779,6 +844,20 @@ def rank_rows(rows, key, positions):
             'formattedValue',
             item['numericValue']
         )
+
+        # Add separate first and last names to all player trees.
+        # Team entries do not receive player name fields.
+
+        if group != 'teams' and (
+            group is not None
+            or row.get('playerId') is not None
+        ):
+            first_name, last_name = player_name_parts(row)
+
+            item['firstName'] = first_name
+            item['lastName'] = last_name
+
+        # Preserve existing NHL identity fields.
 
         for field in (
             'playerId',
@@ -792,6 +871,16 @@ def rank_rows(rows, key, positions):
             if field in row:
                 item[field] = row[field]
 
+        # NEW:
+        # Skaters and Defensemen use skaterFullName
+        # instead of the duplicate generic name field.
+        #
+        # This also ensures skaterFullName exists when
+        # an NHL report only supplies playerName.
+
+        if group in ('skaters', 'defensemen'):
+            item['skaterFullName'] = item.pop('name')
+
         position = position_of(row, positions)
 
         if position:
@@ -803,7 +892,9 @@ def rank_rows(rows, key, positions):
 
 
 def raw_rankings(output):
-    positions = build_positions(output['skaters'])
+    positions = build_positions(
+        output['skaters']
+    )
 
     result = {}
     sources = {}
@@ -829,10 +920,39 @@ def raw_rankings(output):
         )
 
         summary = {
-            row[id_key]: row
+            row[id_key]: dict(row)
             for row in source.get('summary') or []
             if id_key in row
         }
+
+        # Reuse name components from the existing BIOS report.
+        # No additional API requests are needed.
+        # Keep rawData unchanged.
+
+        if group != 'teams':
+            for bio in source.get('bios') or []:
+
+                if bio.get('playerId') is None:
+                    continue
+
+                fallback = summary.setdefault(
+                    bio['playerId'],
+                    {}
+                )
+
+                for field in (
+                    'firstName',
+                    'lastName'
+                ):
+                    if not name_component(
+                        fallback.get(field)
+                    ):
+                        component = name_component(
+                            bio.get(field)
+                        )
+
+                        if component:
+                            fallback[field] = component
 
         by_report = {}
         owner = {}
@@ -872,12 +992,16 @@ def raw_rankings(output):
                 if identity in owner:
                     continue
 
-                owner[identity] = (report, key)
+                owner[identity] = (
+                    report,
+                    key
+                )
 
                 by_report[report][key] = rank_rows(
                     rows,
                     key,
-                    positions
+                    positions,
+                    group
                 )
 
         overview = {}
@@ -919,8 +1043,13 @@ def raw_rankings(output):
 
 
 def collect(config, get=fetch, pause=time.sleep):
-    season = season_id(config['season'])
-    game_type = int(config['gameTypeId'])
+    season = season_id(
+        config['season']
+    )
+
+    game_type = int(
+        config['gameTypeId']
+    )
 
     if game_type not in (2, 3):
         raise ValueError(
@@ -1013,6 +1142,7 @@ def collect(config, get=fetch, pause=time.sleep):
                     ) from exc
 
                 output[group][name] = None
+
                 output['complete'] = False
 
                 output['reportStatus'][group][name] = {
@@ -1062,7 +1192,7 @@ def collect(config, get=fetch, pause=time.sleep):
     return output
 
 
-# Public JSON category names.
+# Public JSON categories.
 
 CATEGORY_TITLES = {
     'skaters': 'Skaters',
@@ -1200,11 +1330,15 @@ def unique_title(title, key, used, separator=" "):
     return candidate
 
 
-# Build the final DataLinq JSON structure.
+# Build the final DataLinq JSON hierarchy.
 #
 # Skaters
 #   POINTS
 #     Player 1
+#       skaterFullName
+#       firstName
+#       lastName
+#       value
 #     Player 2
 #     ...
 #
@@ -1257,6 +1391,8 @@ def public_feed(data):
         used_stats = set()
         used_json_stats = set()
 
+        # Publish every statistic once directly under its category.
+
         for report, stats in ranks.items():
             report_map[report] = unique_title(
                 REPORT_TITLES.get(
@@ -1275,7 +1411,7 @@ def public_feed(data):
 
             for key, leaders in stats.items():
 
-                # Website uses uppercase titles with spaces.
+                # Website titles use uppercase letters and spaces.
 
                 title = unique_title(
                     stat_title(key).upper(),
@@ -1283,7 +1419,7 @@ def public_feed(data):
                     used_stats
                 )
 
-                # JSON uses uppercase titles with underscores.
+                # JSON titles use uppercase letters and underscores.
 
                 json_title = unique_title(
                     re.sub(r'\s+', '_', title),
@@ -1293,10 +1429,11 @@ def public_feed(data):
                 )
 
                 stat_map[key] = json_title
+
                 stat_labels[key] = title
 
-                # Number by leaderboard slot, not shared rank.
-                # Preserve the existing DataLinq insertion order.
+                # Preserve the existing DataLinq tree ordering.
+                # Number by slot instead of shared rank.
 
                 category[json_title] = {
                     f'{entry_labels[group]} {i}': row
@@ -1334,7 +1471,7 @@ def public_feed(data):
 
     output['treeNames'] = tree_names
 
-    # Preserve the raw numeric statistics.
+    # Preserve source data for website filtering and sorting.
 
     output['rawData'] = {
         group: data[group]
