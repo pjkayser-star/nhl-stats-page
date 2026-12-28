@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -12,7 +10,6 @@
 
 :root {
     color-scheme: dark;
-
     --navy: #101925;
     --ink: #e8eff7;
     --muted: #a7b6c8;
@@ -22,13 +19,8 @@
     --white: #15202d;
     --green: #82e4b4;
     --amber: #ffcf85;
-
-    --wild-green: #154734;
-    --wild-border: #427963;
-
-    font-family: Inter, system-ui, -apple-system,
-        BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
+        'Segoe UI', sans-serif;
     font-size: 15px;
 }
 
@@ -43,7 +35,7 @@ body {
 }
 
 header {
-    background: var(--navy);
+    background: #101925;
     color: white;
     border-bottom: 3px solid #489ce6;
 }
@@ -159,9 +151,7 @@ p {
 }
 
 .url {
-    font: 13px ui-monospace, SFMono-Regular,
-        Consolas, monospace;
-
+    font: 13px ui-monospace, SFMono-Regular, Consolas, monospace;
     background: #0c1520;
     color: #c2e2ff;
     padding: 11px;
@@ -197,8 +187,8 @@ button {
 
 .primary {
     background: #1968aa;
+    color: #fff;
     border-color: #317bc0;
-    color: white;
 }
 
 .button:hover,
@@ -517,27 +507,19 @@ footer a {
 }
 
 
-/* MINNESOTA WILD HIGHLIGHTS */
-
-/* Highlight the entire card border. */
+/* Minnesota Wild highlighting */
 
 .leader-card.has-wild {
-    border-color: var(--wild-border);
+    border-color: #427963;
 }
-
-
-/* Green header on any statistic containing the Wild. */
 
 .leader-card.has-wild .leader-header {
-    background: var(--wild-green);
-    border-bottom-color: var(--wild-border);
+    background: #154734;
+    border-bottom-color: #427963;
 }
 
-
-/* Highlight the individual Wild player. */
-
 .leader-row.wild-row {
-    background: var(--wild-green);
+    background: #154734;
     border-left: 3px solid #87c9a9;
     padding-left: 11px;
     border-bottom-color: #38644f;
@@ -548,7 +530,7 @@ footer a {
 }
 
 .leader-row.wild-row .leader-name {
-    color: #ffffff;
+    color: #fff;
     font-weight: 750;
 }
 
@@ -563,11 +545,9 @@ footer a {
 
 
 @media (max-width: 1050px) {
-
     .leader-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
 }
 
 @media (max-width: 720px) {
@@ -634,7 +614,6 @@ footer a {
     .notice {
         margin: 0 14px 12px;
     }
-
 }
 
 @media (max-width: 600px) {
@@ -655,285 +634,202 @@ footer a {
         gap: 18px;
     }
 
+    .leader-card {
+        min-width: 0;
+    }
 }
 
 </style>
-
 </head>
 
 <body>
 
 <header>
-
     <div class="header-inner">
-
         <div class="wordmark">
-
-            <span class="symbol" aria-hidden="true">
-                { }
-            </span>
-
+            <span class="symbol" aria-hidden="true">{ }</span>
             NHL Stats Feed
-
         </div>
 
-        <a
-            class="source"
-            href="https://www.nhl.com/stats/"
-            target="_blank"
-            rel="noopener"
-        >
+        <a class="source"
+           href="https://www.nhl.com/stats/"
+           target="_blank"
+           rel="noopener">
             NHL.com stats ↗
         </a>
-
     </div>
-
 </header>
 
 <main>
 
-    <section class="intro">
+<section class="intro">
 
-        <div>
+    <div>
+        <h1>League leaders</h1>
+        <p>
+            Seven leaders in every statistic, with skater,
+            defensemen, goalie and team views.
+        </p>
+    </div>
 
-            <h1>League leaders</h1>
+    <span class="pill" id="status" role="status">
+        Loading feed…
+    </span>
 
-            <p>
-                Top seven leaders by statistic for skaters,
-                defensemen, goalies and teams.
-            </p>
+</section>
 
+
+<section class="feed">
+
+    <div>
+        <h2>JSON endpoint</h2>
+        <div class="url" id="url">nhl-stats.json</div>
+    </div>
+
+    <div class="actions">
+
+        <button id="copy">Copy URL</button>
+
+        <a class="button primary"
+           id="raw"
+           href="nhl-stats.json"
+           target="_blank"
+           rel="noopener">
+            Open JSON ↗
+        </a>
+
+    </div>
+
+</section>
+
+
+<div class="meta">
+
+    <div class="metric">
+        <label>Season</label>
+        <strong id="season">—</strong>
+        <small id="gameType">—</small>
+    </div>
+
+    <div class="metric">
+        <label>Skaters / goalies</label>
+        <strong id="players">—</strong>
+        <small id="defenseCount">Defensemen included</small>
+    </div>
+
+    <div class="metric">
+        <label>Team rows</label>
+        <strong id="teams">—</strong>
+        <small>Summary report</small>
+    </div>
+
+    <div class="metric updated">
+        <label>Last generated</label>
+        <strong id="updated">—</strong>
+        <small id="coverage">—</small>
+    </div>
+
+</div>
+
+
+<section class="panel" aria-label="Statistical leaderboards">
+
+    <div class="tabs"
+         role="tablist"
+         aria-label="Leaderboard category">
+
+        <button role="tab"
+                aria-selected="true"
+                data-group="skaters">
+            Skaters
+        </button>
+
+        <button role="tab"
+                aria-selected="false"
+                data-group="defensemen">
+            Defensemen
+        </button>
+
+        <button role="tab"
+                aria-selected="false"
+                data-group="goalies">
+            Goalies
+        </button>
+
+        <button role="tab"
+                aria-selected="false"
+                data-group="teams">
+            Teams
+        </button>
+
+    </div>
+
+    <div class="toolbar">
+
+        <div class="field report">
+            <label for="report">Report</label>
+            <select id="report"></select>
         </div>
 
-        <span
-            class="pill"
-            id="status"
-            role="status"
-        >
-            Loading feed…
-        </span>
-
-    </section>
-
-    <section class="feed">
-
-        <div>
-
-            <h2>JSON endpoint</h2>
-
-            <div class="url" id="url">
-                nhl-stats.json
-            </div>
-
+        <div class="field team">
+            <label for="team">Team</label>
+            <select id="team">
+                <option value="">All teams</option>
+            </select>
         </div>
 
-        <div class="actions">
-
-            <button id="copy">
-                Copy URL
-            </button>
-
-            <a
-                class="button primary"
-                id="raw"
-                href="nhl-stats.json"
-                target="_blank"
-                rel="noopener"
-            >
-                Open JSON ↗
-            </a>
-
+        <div class="field search">
+            <label for="search">Find a statistic</label>
+            <input id="search"
+                   type="search"
+                   placeholder="Goals, assists, hits…">
         </div>
 
-    </section>
-
-    <div class="meta">
-
-        <div class="metric">
-
-            <label>Season</label>
-
-            <strong id="season">—</strong>
-
-            <small id="gameType">—</small>
-
-        </div>
-
-        <div class="metric">
-
-            <label>Skaters / goalies</label>
-
-            <strong id="players">—</strong>
-
-            <small id="defenseCount">
-                Defensemen included
-            </small>
-
-        </div>
-
-        <div class="metric">
-
-            <label>Team rows</label>
-
-            <strong id="teams">—</strong>
-
-            <small>Summary report</small>
-
-        </div>
-
-        <div class="metric updated">
-
-            <label>Last generated</label>
-
-            <strong id="updated">—</strong>
-
-            <small id="coverage">—</small>
-
+        <div class="rowcount"
+             id="count"
+             aria-live="polite">
+            —
         </div>
 
     </div>
 
-    <section
-        class="panel"
-        aria-label="Statistical leaderboards"
-    >
+    <div id="notice"
+         class="notice"
+         role="status"
+         hidden>
+    </div>
 
-        <div
-            class="tabs"
-            role="tablist"
-            aria-label="Leaderboard category"
-        >
+    <div class="legend">
+        Top 7 per statistic. Lowest rates are marked.
+        No minimum-games qualifier.
+        Minnesota Wild are highlighted in green and listed
+        first on ties, then alphabetical order.
+    </div>
 
-            <button
-                role="tab"
-                aria-selected="true"
-                data-group="skaters"
-            >
-                Skaters
-            </button>
-
-            <button
-                role="tab"
-                aria-selected="false"
-                data-group="defensemen"
-            >
-                Defensemen
-            </button>
-
-            <button
-                role="tab"
-                aria-selected="false"
-                data-group="goalies"
-            >
-                Goalies
-            </button>
-
-            <button
-                role="tab"
-                aria-selected="false"
-                data-group="teams"
-            >
-                Teams
-            </button>
-
+    <div class="leaderboards" id="leaderboards">
+        <div class="empty-leaders">
+            Loading leaderboards…
         </div>
+    </div>
 
-        <div class="toolbar">
+</section>
 
-            <div class="field report">
 
-                <label for="report">Report</label>
-
-                <select id="report"></select>
-
-            </div>
-
-            <div class="field team">
-
-                <label for="team">Team</label>
-
-                <select id="team">
-
-                    <option value="">
-                        All teams
-                    </option>
-
-                </select>
-
-            </div>
-
-            <div class="field search">
-
-                <label for="search">
-                    Find a statistic
-                </label>
-
-                <input
-                    id="search"
-                    type="search"
-                    placeholder="Goals, assists, hits…"
-                >
-
-            </div>
-
-            <div
-                class="rowcount"
-                id="count"
-                aria-live="polite"
-            >
-                —
-            </div>
-
-        </div>
-
-        <div
-            id="notice"
-            class="notice"
-            role="status"
-            hidden
-        ></div>
-
-        <div class="legend">
-
-            Top 7 per statistic.
-            Lowest rates are marked.
-            No minimum-games qualifier.
-            Minnesota Wild are highlighted in green
-            and listed first on ties.
-
-        </div>
-
-        <div
-            class="leaderboards"
-            id="leaderboards"
-        >
-
-            <div class="empty-leaders">
-                Loading leaderboards…
-            </div>
-
-        </div>
-
-    </section>
-
-    <footer>
-
-        Data source:
-
-        <a
-            href="https://www.nhl.com/stats/"
-            target="_blank"
-            rel="noopener"
-        >
-            NHL.com statistics
-        </a>.
-
-        This is an independent feed viewer.
-        Report refreshes are scheduled, not live play-by-play.
-
-    </footer>
+<footer>
+    Data source:
+    <a href="https://www.nhl.com/stats/"
+       target="_blank"
+       rel="noopener">
+        NHL.com statistics
+    </a>.
+    This is an independent feed viewer;
+    retained statistics use their original numeric units;
+    TOI also includes formatted time.
+    Report refreshes are scheduled, not live play-by-play.
+</footer>
 
 </main>
+
 
 <script>
 
@@ -941,9 +837,7 @@ footer a {
 
 const $ = id => document.getElementById(id);
 
-const tabs = [
-    ...document.querySelectorAll('[data-group]')
-];
+const tabs = [...document.querySelectorAll('[data-group]')];
 
 const nf = new Intl.NumberFormat();
 
@@ -953,6 +847,7 @@ const url = new URL(
 ).href;
 
 $('url').textContent = url;
+
 
 $('copy').onclick = async () => {
 
@@ -968,287 +863,207 @@ $('copy').onclick = async () => {
 
         range.selectNodeContents($('url'));
 
-        const selection = window.getSelection();
+        const s = window.getSelection();
 
-        selection.removeAllRanges();
-
-        selection.addRange(range);
+        s.removeAllRanges();
+        s.addRange(range);
 
         $('copy').textContent = 'URL selected';
-
     }
 
     setTimeout(
         () => $('copy').textContent = 'Copy URL',
         2000
     );
-
 };
 
 
-// User-friendly statistic names.
-
 const labels = {
-
     points: 'Points',
     goals: 'Goals',
     assists: 'Assists',
-
     plusMinus: 'Plus / minus',
-
     pointsPerGame: 'Points per game',
-
     ppGoals: 'Power-play goals',
     ppPoints: 'Power-play points',
-
     powerPlayGoals: 'Power-play goals',
     powerPlayPoints: 'Power-play points',
-
     shGoals: 'Short-handed goals',
     shPoints: 'Short-handed points',
-
     evGoals: 'Even-strength goals',
     evPoints: 'Even-strength points',
-
     shots: 'Shots on goal',
     shotsOnNet: 'Shots on goal',
     shotsOnGoal: 'Shots on goal',
-
     shootingPct: 'Shooting %',
-
     hits: 'Hits',
     blockedShots: 'Blocked shots',
-
     timeOnIcePerGame: 'Time on ice / game',
-
     faceoffWinPct: 'Faceoff win %',
     penaltyMinutes: 'Penalty minutes',
-
     gameWinningGoals: 'Game-winning goals',
-
     gamesPlayed: 'Games played',
-
     savePct: 'Save %',
-
     goalsAgainstAverage: 'Goals-against average',
     goalsAgainstAvg: 'Goals-against average',
-
     powerPlayPct: 'Power play %',
     penaltyKillPct: 'Penalty kill %',
-
     pointPct: 'Points %',
-
     losses: 'Losses (most)',
     otLosses: 'Overtime losses (most)',
-
     giveaways: 'Giveaways (most)'
-
 };
 
 
 const ratioKeys = new Set([
-
     'savePct',
     'savePercentage',
-
     'shootingPct',
     'faceoffWinPct',
-
     'powerPlayPct',
     'powerPlayPercentage',
-
     'penaltyKillPct',
     'penaltyKillPercentage',
-
     'pointPct',
     'pointPercentage',
-
     'winPct',
     'winPercentage'
-
 ]);
 
 
 const reportNames = {
-
     summary: 'Summary',
     bios: 'Bios',
-
     faceoffpercentages: 'Faceoff percentages',
     faceoffwins: 'Faceoff wins',
-
     goalsForAgainst: 'Goals for / against',
-
     realtime: 'Real-time stats',
-
     penalties: 'Penalties',
     penaltykill: 'Penalty kill',
     penaltyShots: 'Penalty shots',
-
     powerplay: 'Power play',
-
     puckPossessions: 'Puck possession',
-
     summaryshooting: 'Shooting summary',
     percentages: 'Percentages',
-
     scoringRates: 'Scoring rates',
     scoringpergame: 'Scoring per game',
-
     shootout: 'Shootout',
     shottype: 'Shot type',
-
     timeonice: 'Time on ice',
-
     advanced: 'Advanced',
-
     daysrest: 'Days of rest',
-
     savesByStrength: 'Saves by strength',
     startedVsRelieved: 'Started vs. relieved',
-
     daysbetweengames: 'Days between games',
-
     goalsagainstbystrength: 'Goals against by strength',
     goalsbyperiod: 'Goals by period',
     goalsforbystrength: 'Goals for by strength',
-
     leadingtrailing: 'Leading / trailing',
-
     outshootoutshotby: 'Outshooting / outshot by',
-
     penaltykilltime: 'Penalty kill time',
     powerplaytime: 'Power play time',
-
     scoretrailfirst: 'Scored / trailed first',
-
     goalgames: 'Goal games'
-
 };
 
 
 const LOWEST = new Set([
-
-    'goalsAgainstAverage',
-    'goalsAgainstAvg',
-    'goalsAgainstPer60',
-    'goalsAgainstPer60Minutes',
-    'goalsAgainstPerGame',
-    'shotsAgainstPer60',
-    'shotsAgainstPer60Minutes',
-    'shotsAgainstPerGame'
-
+    "goalsAgainstAverage",
+    "goalsAgainstAvg",
+    "goalsAgainstPer60",
+    "goalsAgainstPer60Minutes",
+    "goalsAgainstPerGame",
+    "shotsAgainstPer60",
+    "shotsAgainstPer60Minutes",
+    "shotsAgainstPerGame"
 ]);
 
 
 const METADATA = new Set([
-
-    'age',
-
-    'birthDate',
-    'birthDay',
-    'birthMonth',
-    'birthYear',
-
-    'draftOverall',
-    'draftOverallPick',
-    'draftRound',
-    'draftYear',
-
-    'gameDate',
-    'gameTypeId',
-
-    'height',
-    'heightInCentimeters',
-    'heightInInches',
-
-    'isActive',
-    'isRookie',
-
-    'jerseyNumber',
-    'rank',
-
-    'season',
-    'seasonId',
-
-    'sweaterNumber',
-
-    'weight',
-    'weightInKilograms',
-    'weightInPounds'
-
+    "age",
+    "birthDate",
+    "birthDay",
+    "birthMonth",
+    "birthYear",
+    "draftOverall",
+    "draftOverallPick",
+    "draftRound",
+    "draftYear",
+    "gameDate",
+    "gameTypeId",
+    "height",
+    "heightInCentimeters",
+    "heightInInches",
+    "isActive",
+    "isRookie",
+    "jerseyNumber",
+    "rank",
+    "season",
+    "seasonId",
+    "sweaterNumber",
+    "weight",
+    "weightInKilograms",
+    "weightInPounds"
 ]);
 
 
-// Fallback for older versions of the JSON feed.
-
 const OVERVIEW = {
 
-    skaters: [
-
-        ['summary', 'points'],
-        ['summary', 'goals'],
-        ['summary', 'assists'],
-        ['summary', 'plusMinus'],
-        ['summary', 'pointsPerGame'],
-        ['summary', 'ppGoals'],
-        ['summary', 'ppPoints'],
-        ['summary', 'powerPlayGoals'],
-        ['summary', 'powerPlayPoints'],
-        ['summary', 'shots'],
-        ['summary', 'shootingPct'],
-        ['realtime', 'hits'],
-        ['realtime', 'blockedShots'],
-        ['realtime', 'takeaways'],
-        ['realtime', 'giveaways'],
-        ['summary', 'timeOnIcePerGame'],
-        ['summary', 'faceoffWinPct'],
-        ['summary', 'penaltyMinutes'],
-        ['summary', 'gameWinningGoals'],
-        ['summary', 'gamesPlayed']
-
+    "skaters": [
+        ["summary", "points"],
+        ["summary", "goals"],
+        ["summary", "assists"],
+        ["summary", "plusMinus"],
+        ["summary", "pointsPerGame"],
+        ["summary", "ppGoals"],
+        ["summary", "ppPoints"],
+        ["summary", "powerPlayGoals"],
+        ["summary", "powerPlayPoints"],
+        ["summary", "shots"],
+        ["summary", "shootingPct"],
+        ["realtime", "hits"],
+        ["realtime", "blockedShots"],
+        ["realtime", "takeaways"],
+        ["realtime", "giveaways"],
+        ["summary", "timeOnIcePerGame"],
+        ["summary", "faceoffWinPct"],
+        ["summary", "penaltyMinutes"],
+        ["summary", "gameWinningGoals"],
+        ["summary", "gamesPlayed"]
     ],
 
-    goalies: [
-
-        ['summary', 'wins'],
-        ['summary', 'savePct'],
-        ['summary', 'goalsAgainstAverage'],
-        ['summary', 'shutouts'],
-        ['summary', 'saves'],
-        ['summary', 'shotsAgainst'],
-        ['summary', 'gamesPlayed'],
-        ['summary', 'gamesStarted'],
-        ['summary', 'timeOnIce'],
-        ['summary', 'losses']
-
+    "goalies": [
+        ["summary", "wins"],
+        ["summary", "savePct"],
+        ["summary", "goalsAgainstAverage"],
+        ["summary", "shutouts"],
+        ["summary", "saves"],
+        ["summary", "shotsAgainst"],
+        ["summary", "gamesPlayed"],
+        ["summary", "gamesStarted"],
+        ["summary", "timeOnIce"],
+        ["summary", "losses"]
     ],
 
-    teams: [
-
-        ['summary', 'points'],
-        ['summary', 'wins'],
-        ['summary', 'pointPct'],
-        ['summary', 'goalsFor'],
-        ['summary', 'goalsForPerGame'],
-        ['summary', 'goalsAgainstPerGame'],
-        ['summary', 'powerPlayPct'],
-        ['summary', 'penaltyKillPct'],
-        ['summary', 'shotsForPerGame'],
-        ['summary', 'shotsAgainstPerGame'],
-        ['summary', 'faceoffWinPct']
-
+    "teams": [
+        ["summary", "points"],
+        ["summary", "wins"],
+        ["summary", "pointPct"],
+        ["summary", "goalsFor"],
+        ["summary", "goalsForPerGame"],
+        ["summary", "goalsAgainstPerGame"],
+        ["summary", "powerPlayPct"],
+        ["summary", "penaltyKillPct"],
+        ["summary", "shotsForPerGame"],
+        ["summary", "shotsAgainstPerGame"],
+        ["summary", "faceoffWinPct"]
     ]
-
 };
 
 
 let data = null;
-
 let group = 'skaters';
-
 let positions = new Map();
-
 let summaryLookups = {};
 
 
@@ -1257,19 +1072,14 @@ function el(tag, className, text) {
     const n = document.createElement(tag);
 
     if (className) {
-
         n.className = className;
-
     }
 
     if (text !== undefined) {
-
         n.textContent = text;
-
     }
 
     return n;
-
 }
 
 
@@ -1280,128 +1090,83 @@ function option(value, label) {
     o.value = value;
 
     return o;
-
 }
 
 
 function nameOf(r) {
 
     return String(
-
-        r.name
-        ?? r.skaterFullName
-        ?? r.goalieFullName
-        ?? r.teamFullName
-        ?? r.playerName
-        ?? ''
-
+        r.name ??
+        r.skaterFullName ??
+        r.goalieFullName ??
+        r.teamFullName ??
+        r.playerName ??
+        ''
     );
-
 }
 
 
 function teamValue(r) {
 
     return String(
-
-        r.teamAbbrevs
-        ?? r.teamAbbrev
-        ?? r.teamFullName
-        ?? r.teamId
-        ?? ''
-
+        r.teamAbbrevs ??
+        r.teamAbbrev ??
+        r.teamFullName ??
+        r.teamId ??
+        ''
     );
-
 }
 
 
 function teamTokens(r) {
 
     return teamValue(r)
-
         .split(/[,;]/)
-
         .map(x => x.trim())
-
         .filter(Boolean);
-
 }
 
-
-// Identify Minnesota Wild players and teams.
 
 function isWild(r) {
 
     if (r.isWild === true) {
-
         return true;
-
     }
 
     if (
-
-        [r.teamAbbrevs, r.teamAbbrev]
-
-            .some(x =>
-
-                /\bMIN\b/i.test(
-
-                    String(x ?? '')
-
-                )
-
-            )
-
+        [r.teamAbbrevs, r.teamAbbrev].some(
+            x => /\bMIN\b/i.test(String(x ?? ''))
+        )
     ) {
-
         return true;
-
     }
 
     return [
-
         'minnesota wild',
-
         'wild'
-
     ].includes(
-
         String(
-
-            r.teamFullName
-            ?? r.teamName
-            ?? ''
-
-        )
-
-            .trim()
-
-            .toLowerCase()
-
+            r.teamFullName ??
+            r.teamName ??
+            ''
+        ).trim().toLowerCase()
     );
-
 }
 
 
 function positionOf(r) {
 
     return (
-
-        r.positionCode
-
-        || positions.get(r.playerId)
-
-        || ''
-
+        r.positionCode ||
+        positions.get(r.playerId) ||
+        ''
     );
-
 }
 
 
 function isDefense(r) {
 
     return [
-
         'D',
         'LD',
         'RD',
@@ -1410,115 +1175,93 @@ function isDefense(r) {
         'DEFENCE',
         'DEFENSEMAN',
         'DEFENCEMAN'
-
     ].includes(
-
-        String(positionOf(r))
-
-            .trim()
-
-            .toUpperCase()
-
+        String(positionOf(r)).trim().toUpperCase()
     );
-
 }
 
 
 function isNumber(v) {
 
-    return typeof v === 'number'
-        && Number.isFinite(v);
-
+    return (
+        typeof v === 'number' &&
+        Number.isFinite(v)
+    );
 }
 
 
 function isStat(k) {
 
     return (
-
-        !METADATA.has(k)
-
-        && !k.toLowerCase().endsWith('id')
-
-        && !/^(draft|birth|height|weight|isrookie|isactive)/i.test(k)
-
+        !METADATA.has(k) &&
+        !k.toLowerCase().endsWith('id') &&
+        !/^(draft|birth|height|weight|isrookie|isactive)/i.test(k)
     );
-
 }
 
+
+// Use the same statistic titles as the JSON tree.
 
 function label(k) {
 
-    return labels[k]
-
-        ?? k.replace(
-            /([a-z0-9])([A-Z])/g,
-            '$1 $2'
-        )
-
-        .replace(/\bPct\b/g, '%')
-
-        .replace(/^./, c => c.toUpperCase());
-
+    return (
+        data?.treeNames?.statistics?.[group]?.[k] ??
+        labels[k] ??
+        k
+            .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+            .replace(/\bPct\b/g, '%')
+            .replace(/^./, c => c.toUpperCase())
+    );
 }
 
 
-// Format values.
+// Use the same report names as the JSON tree.
+
+function reportTitle(k) {
+
+    return (
+        data?.treeNames?.reports?.[group]?.[k] ??
+        (
+            k === 'overview'
+                ? 'Overview — key stats'
+                : reportNames[k] ?? label(k)
+        )
+    );
+}
+
 
 function valueText(key, v, formatted) {
 
     if (typeof formatted === 'string') {
-
         return formatted;
-
     }
 
     if (!isNumber(v)) {
-
         return '—';
-
     }
 
     if (ratioKeys.has(key)) {
-
         return (v * 100).toFixed(2) + '%';
-
     }
 
     if (
         /^(?:[a-z]*timeonice|[a-z]*toi)(?:ev|pp|sh|ot)?(?:pergame|pershift)?$/i.test(key)
     ) {
 
-        const seconds = Math.round(v);
+        const s = Math.round(v);
 
         return (
-
-            String(
-
-                Math.floor(seconds / 60)
-
-            ).padStart(2, '0')
-
-            + ':'
-
-            + String(
-
-                seconds % 60
-
-            ).padStart(2, '0')
-
+            String(Math.floor(s / 60)).padStart(2, '0') +
+            ':' +
+            String(s % 60).padStart(2, '0')
         );
-
     }
 
     if (Number.isInteger(v)) {
-
         return nf.format(v);
-
     }
 
     return v.toFixed(2);
-
 }
 
 
@@ -1527,7 +1270,6 @@ function sourceGroup() {
     return group === 'defensemen'
         ? 'skaters'
         : group;
-
 }
 
 
@@ -1538,9 +1280,7 @@ function sourceRows(report) {
     const rows = data[source]?.[report] ?? [];
 
     if (report === 'summary') {
-
         return rows;
-
     }
 
     const lookup = summaryLookups[source];
@@ -1548,21 +1288,16 @@ function sourceRows(report) {
     return rows.map(row => {
 
         const fallback = lookup?.get(
-
             row.playerId ?? row.teamId
-
         );
 
         if (!fallback) {
-
             return row;
-
         }
 
         const merged = {...row};
 
         for (const k of [
-
             'skaterFullName',
             'goalieFullName',
             'teamFullName',
@@ -1570,179 +1305,109 @@ function sourceRows(report) {
             'teamAbbrevs',
             'teamAbbrev',
             'positionCode'
-
         ]) {
 
             if (!merged[k] && fallback[k]) {
-
                 merged[k] = fallback[k];
-
             }
-
         }
 
         return merged;
-
     });
-
 }
 
 
 function scopedRows(report, team) {
 
-    return sourceRows(report).filter(r =>
-
-        (
-
-            group !== 'defensemen'
-
-            || isDefense(r)
-
-        )
-
-        && (
-
-            !team
-
-            || teamTokens(r).includes(team)
-
-        )
-
+    return sourceRows(report).filter(
+        r =>
+            (
+                group !== 'defensemen' ||
+                isDefense(r)
+            ) &&
+            (
+                !team ||
+                teamTokens(r).includes(team)
+            )
     );
-
 }
 
 
 function uniqueFeed() {
 
     return Boolean(
-
         data?.statSources?.[group]
-
     );
-
 }
 
 
 function reportList() {
 
     const reports = uniqueFeed()
+        ? Object.keys(data.rankings?.[group] ?? {})
+        : Object.keys(data[sourceGroup()] ?? {});
 
-        ? Object.keys(
-            data.rankings?.[group] ?? {}
-        )
-
-        : Object.keys(
-            data[sourceGroup()] ?? {}
-        );
-
-    return reports.filter(k =>
-
-        k !== 'bios'
-
-        && k !== 'overview'
-
+    return reports.filter(
+        k => k !== 'bios' && k !== 'overview'
     );
-
 }
 
 
 function sortText(x, y) {
 
     x = String(x).toLowerCase();
-
     y = String(y).toLowerCase();
 
     return x < y ? -1 : x > y ? 1 : 0;
-
 }
 
 
-// Rank statistics with Minnesota Wild priority on ties.
+// Rank the top seven.
+// Minnesota Wild players take priority when tied.
 
 function rank(rows, key) {
 
     const ascending = LOWEST.has(key);
 
     const sorted = rows
-
-        .filter(x =>
-
-            isNumber(x[key])
-
-            && nameOf(x)
-
+        .filter(
+            x => isNumber(x[key]) && nameOf(x)
         )
-
         .slice()
-
-        .sort((a, b) =>
-
-            (
-
-                ascending
-
-                    ? a[key] - b[key]
-
-                    : b[key] - a[key]
-
-            )
-
-            // Minnesota Wild first when values are tied.
-
-            || Number(isWild(b)) - Number(isWild(a))
-
-            // Other ties are alphabetical.
-
-            || sortText(
-                nameOf(a),
-                nameOf(b)
-            )
-
-            || sortText(
-
-                a.playerId ?? a.teamId ?? '',
-
-                b.playerId ?? b.teamId ?? ''
-
-            )
-
+        .sort(
+            (a, b) =>
+                (
+                    ascending
+                        ? a[key] - b[key]
+                        : b[key] - a[key]
+                ) ||
+                Number(isWild(b)) - Number(isWild(a)) ||
+                sortText(nameOf(a), nameOf(b)) ||
+                sortText(
+                    a.playerId ?? a.teamId ?? '',
+                    b.playerId ?? b.teamId ?? ''
+                )
         );
 
-    let previous;
-
+    let prev;
     let place;
 
-    return sorted
+    return sorted.slice(0, 7).map((r, i) => {
 
-        .slice(0, 7)
+        if (!i || r[key] !== prev) {
+            place = i + 1;
+        }
 
-        .map((r, i) => {
+        prev = r[key];
 
-            if (!i || r[key] !== previous) {
-
-                place = i + 1;
-
-            }
-
-            previous = r[key];
-
-            return {
-
-                ...r,
-
-                name: nameOf(r),
-
-                value: r[key],
-
-                rank: place,
-
-                isWild: isWild(r)
-
-            };
-
-        });
-
+        return {
+            ...r,
+            name: nameOf(r),
+            value: r[key],
+            rank: place,
+            isWild: isWild(r)
+        };
+    });
 }
 
 
@@ -1750,62 +1415,43 @@ function ranksForReport(report, team) {
 
     const saved = data.rankings?.[group]?.[report];
 
-    if (!team && saved && typeof saved === 'object') {
-
+    if (
+        !team &&
+        saved &&
+        typeof saved === 'object'
+    ) {
         return saved;
-
     }
 
     if (
-
-        report === 'bios'
-
-        || (uniqueFeed() && !saved)
-
+        report === 'bios' ||
+        (uniqueFeed() && !saved)
     ) {
-
         return {};
-
     }
 
     const rows = scopedRows(report, team);
 
+    // Saved keys are authoritative.
+    // Do not regenerate removed statistics or duplicates.
+
     const keys = uniqueFeed()
-
         ? Object.keys(saved ?? {})
-
         : [
-
             ...new Set(
-
-                sourceRows(report).flatMap(r =>
-
-                    Object.keys(r).filter(k =>
-
-                        isStat(k)
-
-                        && isNumber(r[k])
-
+                sourceRows(report).flatMap(
+                    r => Object.keys(r).filter(
+                        k => isStat(k) && isNumber(r[k])
                     )
-
                 )
-
             )
-
         ].sort();
 
     return Object.fromEntries(
-
-        keys.map(k => [
-
-            k,
-
-            rank(rows, k)
-
-        ])
-
+        keys.map(
+            k => [k, rank(rows, k)]
+        )
     );
-
 }
 
 
@@ -1814,9 +1460,7 @@ function overview(team) {
     const saved = data.rankings?.[group]?.overview;
 
     if (!team && saved) {
-
         return saved;
-
     }
 
     if (uniqueFeed()) {
@@ -1825,27 +1469,17 @@ function overview(team) {
 
             Object.keys(saved ?? {}).map(key => {
 
-                const report = data.statSources[group][key];
+                const report =
+                    data.statSources[group][key];
 
                 return [
-
                     key,
-
                     report
-
-                        ? rank(
-                            scopedRows(report, team),
-                            key
-                        )
-
+                        ? rank(scopedRows(report, team), key)
                         : []
-
                 ];
-
             })
-
         );
-
     }
 
     const out = {};
@@ -1858,15 +1492,11 @@ function overview(team) {
         )[key];
 
         if (leaders !== undefined) {
-
             out[key] = leaders;
-
         }
-
     }
 
     return out;
-
 }
 
 
@@ -1875,7 +1505,6 @@ function warn(message) {
     $('notice').hidden = !message;
 
     $('notice').textContent = message || '';
-
 }
 
 
@@ -1884,130 +1513,88 @@ function updateMeta() {
     const id = String(data.seasonId);
 
     $('season').textContent =
+        id.slice(0, 4) +
+        '–' +
+        id.slice(6);
 
-        id.slice(0, 4)
-
-        + '–'
-
-        + id.slice(6);
-
-    $('gameType').textContent = ({
-
-        1: 'Preseason',
-
-        2: 'Regular season',
-
-        3: 'Playoffs'
-
-    })[data.gameTypeId]
-
-        || 'Game type ' + data.gameTypeId;
+    $('gameType').textContent = (
+        {
+            1: 'Preseason',
+            2: 'Regular season',
+            3: 'Playoffs'
+        }
+    )[data.gameTypeId] || 'Game type ' + data.gameTypeId;
 
     const skaters = data.skaters.summary ?? [];
-
     const goalies = data.goalies.summary ?? [];
 
     $('players').textContent =
-
-        nf.format(skaters.length)
-
-        + ' / '
-
-        + nf.format(goalies.length);
+        nf.format(skaters.length) +
+        ' / ' +
+        nf.format(goalies.length);
 
     $('defenseCount').textContent =
-
         nf.format(
             skaters.filter(isDefense).length
-        )
-
-        + ' defensemen included';
+        ) +
+        ' defensemen included';
 
     $('teams').textContent =
-
         nf.format(
             (data.teams.summary ?? []).length
         );
 
-    const date = new Date(
-        data.generatedAtUtc
-    );
+    const date = new Date(data.generatedAtUtc);
 
     $('updated').textContent =
-
         Number.isNaN(date.getTime())
-
             ? 'Unknown'
-
             : date.toLocaleString(
                 undefined,
                 {
-
                     month: 'short',
-
                     day: 'numeric',
-
                     hour: 'numeric',
-
                     minute: '2-digit'
-
                 }
             );
 
     $('updated').title = data.generatedAtUtc;
 
-    const statuses = Object.values(
-
+    let statuses = Object.values(
         data.reportStatus ?? {}
+    ).flatMap(
+        r => Object.values(r)
+    );
 
-    ).flatMap(r => Object.values(r));
-
-    const ok = statuses.filter(
-
+    let ok = statuses.filter(
         r => r.ok
-
     ).length;
 
     $('coverage').textContent =
-
-        ok + ' of '
-
-        + statuses.length
-
-        + ' reports retrieved';
+        ok +
+        ' of ' +
+        statuses.length +
+        ' reports retrieved';
 
     const stale =
-
-        Date.now() - date.getTime()
-
-        > 3 * 3600000;
+        Date.now() - date.getTime() >
+        3 * 3600000;
 
     $('status').textContent =
-
         !data.complete
-
             ? 'Partial feed'
-
             : stale
-
                 ? 'Feed may be stale'
-
                 : 'Feed available';
 
     $('status').className =
-
-        'pill '
-
-        + (
-
+        'pill ' +
+        (
             !data.complete || stale
-
                 ? 'warn'
-
                 : 'good'
-
         );
-
 }
 
 
@@ -2015,18 +1602,11 @@ function setGroup(next) {
 
     group = next;
 
-    tabs.forEach(t =>
-
-        t.setAttribute(
-
+    tabs.forEach(
+        t => t.setAttribute(
             'aria-selected',
-
-            String(
-                t.dataset.group === group
-            )
-
+            String(t.dataset.group === group)
         )
-
     );
 
     const reports = reportList();
@@ -2034,120 +1614,72 @@ function setGroup(next) {
     $('report').replaceChildren(
 
         option(
-
             'overview',
-
-            'Overview — key stats'
-
+            reportTitle('overview')
         ),
 
-        option(
+        option('all', 'All reports'),
 
-            'all',
-
-            'All reports'
-
-        ),
-
-        ...reports.map(k =>
-
-            option(
-
+        ...reports.map(
+            k => option(
                 k,
-
-                (reportNames[k] ?? label(k))
-
-                + (
-
+                reportTitle(k) +
+                (
                     data[sourceGroup()][k] === null
-
                         ? ' (unavailable)'
-
                         : ''
-
                 )
-
             )
-
         )
-
     );
 
     $('report').value = 'overview';
 
     const teamSet = new Set(
-
         scopedRows('summary', '')
-
             .flatMap(teamTokens)
-
     );
 
     $('team').replaceChildren(
 
         option('', 'All teams'),
 
-        ...[...teamSet].sort().map(t =>
-
-            option(t, t)
-
+        ...[...teamSet].sort().map(
+            t => option(t, t)
         )
-
     );
 
     $('search').value = '';
 
     render();
-
 }
 
 
-// Display leaderboard cards.
-
 function card(key, rows) {
-
-    // Color the card green if a Wild player appears.
-
-    const hasWild = rows.slice(0, 7).some(isWild);
 
     const article = el(
 
         'article',
 
-        'leader-card' + (
-
-            hasWild ? ' has-wild' : ''
-
+        'leader-card' +
+        (
+            rows.slice(0, 7).some(isWild)
+                ? ' has-wild'
+                : ''
         )
-
     );
 
-    const header = el(
-
-        'div',
-
-        'leader-header'
-
-    );
+    const header = el('div', 'leader-header');
 
     header.append(
-
         el('h3', '', label(key))
-
     );
 
     if (LOWEST.has(key)) {
 
         header.append(
-
-            el(
-                'span',
-                'direction',
-                'Lowest'
-            )
-
+            el('span', 'direction', 'Lowest')
         );
-
     }
 
     article.append(header);
@@ -2155,69 +1687,45 @@ function card(key, rows) {
     if (!rows.length) {
 
         article.append(
-
-            el(
-                'p',
-                'no-rows',
-                'No eligible rows'
-            )
-
+            el('p', 'no-rows', 'No eligible rows')
         );
 
         return article;
-
     }
 
-    const list = el(
-
-        'ol',
-
-        'leader-list'
-
-    );
+    const list = el('ol', 'leader-list');
 
     for (const r of rows.slice(0, 7)) {
-
-        // Highlight each Minnesota Wild player.
 
         const li = el(
 
             'li',
 
-            'leader-row' + (
-
-                isWild(r) ? ' wild-row' : ''
-
+            'leader-row' +
+            (
+                isWild(r)
+                    ? ' wild-row'
+                    : ''
             )
-
         );
 
         const idx = el(
-
             'span',
-
             'leader-rank',
-
             String(r.rank)
-
         );
 
         const info = el(
-
             'div',
-
             'leader-identity'
-
         );
 
         info.append(
-
             el(
                 'span',
                 'leader-name',
                 nameOf(r)
             )
-
         );
 
         let sub = [];
@@ -2225,112 +1733,62 @@ function card(key, rows) {
         if (group !== 'teams') {
 
             if (teamValue(r)) {
-
-                sub.push(
-
-                    teamValue(r)
-
-                );
-
+                sub.push(teamValue(r));
             }
 
             if (positionOf(r)) {
-
-                sub.push(
-
-                    positionOf(r)
-
-                );
-
+                sub.push(positionOf(r));
             }
-
         }
 
         if (sub.length) {
 
             info.append(
-
                 el(
-
                     'span',
-
                     'leader-detail',
-
                     sub.join(' · ')
-
                 )
-
             );
-
         }
 
         const val = el(
-
             'span',
-
             'leader-value',
-
             valueText(
-
                 key,
-
                 r.value ?? r[key],
-
                 r.formattedValue
-
             )
-
         );
 
         val.title =
+            'Numeric value: ' +
+            String(r.value ?? r[key]);
 
-            'Numeric value: '
-
-            + String(
-
-                r.value ?? r[key]
-
-            );
-
-        li.append(
-
-            idx,
-
-            info,
-
-            val
-
-        );
+        li.append(idx, info, val);
 
         list.append(li);
-
     }
 
     article.append(list);
 
     return article;
-
 }
 
 
 function render() {
 
     if (!data) {
-
         return;
-
     }
 
     const report = $('report').value;
-
     const team = $('team').value;
 
     const q = $('search')
-
         .value
-
         .trim()
-
         .toLowerCase();
 
     const host = $('leaderboards');
@@ -2338,155 +1796,96 @@ function render() {
     host.replaceChildren();
 
     const matches = k =>
-
-        !q
-
-        || label(k).toLowerCase().includes(q)
-
-        || k.toLowerCase().includes(q);
+        !q ||
+        label(k).toLowerCase().includes(q) ||
+        k.toLowerCase().includes(q);
 
     let count = 0;
 
     const groups = report === 'all'
-
         ? (
-
             uniqueFeed()
-
                 ? ['overview', ...reportList()]
-
                 : reportList()
-
         )
-
         : [report];
 
     for (const r of groups) {
 
         const stats = r === 'overview'
-
             ? overview(team)
-
             : ranksForReport(r, team);
 
-        const entries = Object.entries(stats)
-
-            .filter(([k, v]) =>
-
-                matches(k)
-
-                && Array.isArray(v)
-
-                && v.length > 0
-
-            );
+        const entries = Object.entries(stats).filter(
+            ([k, v]) =>
+                matches(k) &&
+                Array.isArray(v) &&
+                v.length > 0
+        );
 
         if (!entries.length) {
-
             continue;
-
         }
 
         const section = el(
-
             'section',
-
             'leader-section'
-
         );
 
         if (report === 'all') {
 
             section.append(
-
                 el(
-
                     'h2',
-
                     'report-heading',
-
-                    r === 'overview'
-
-                        ? 'Overview — key stats'
-
-                        : reportNames[r] ?? label(r)
-
+                    reportTitle(r)
                 )
-
             );
-
         }
 
-        const grid = el(
-
-            'div',
-
-            'leader-grid'
-
-        );
+        const grid = el('div', 'leader-grid');
 
         for (const [k, v] of entries) {
 
-            grid.append(
-
-                card(k, v)
-
-            );
+            grid.append(card(k, v));
 
             count++;
-
         }
 
         section.append(grid);
 
         host.append(section);
-
     }
 
     $('count').textContent =
-
-        nf.format(count)
-
-        + ' '
-
-        + (
-
+        nf.format(count) +
+        ' ' +
+        (
             count === 1
-
                 ? 'leaderboard'
-
                 : 'leaderboards'
-
         );
 
     let message = '';
 
     if (
-
-        report !== 'overview'
-
-        && report !== 'all'
-
-        && data[sourceGroup()]?.[report] === null
-
+        report !== 'overview' &&
+        report !== 'all' &&
+        data[sourceGroup()]?.[report] === null
     ) {
 
-        const s = data.reportStatus?.[sourceGroup()]?.[report];
+        const s =
+            data.reportStatus?.[sourceGroup()]?.[report];
 
         message =
-
-            'This report is unavailable. '
-
-            + (s?.error ?? '');
+            'This report is unavailable. ' +
+            (s?.error ?? '');
 
     } else if (!data.complete) {
 
         message =
-
-            'Some reports are unavailable. '
-
-            + 'Check the report menu and reportStatus in the JSON.';
-
+            'Some reports are unavailable. ' +
+            'Check the report menu and reportStatus in the JSON.';
     }
 
     warn(message);
@@ -2494,237 +1893,225 @@ function render() {
     if (!count) {
 
         host.append(
-
             el(
-
                 'div',
-
                 'empty-leaders',
-
                 'No leaderboards match your selection.'
-
             )
-
         );
-
     }
-
 }
 
 
-// Connect controls.
+tabs.forEach(
 
-tabs.forEach(t =>
-
-    t.onclick = () => {
+    t => t.onclick = () => {
 
         if (data) {
-
             setGroup(t.dataset.group);
-
         }
-
     }
-
 );
 
+
 $('report').onchange =
-
-    $('team').onchange =
-
-    $('search').oninput =
-
-    () => render();
+$('team').onchange =
+$('search').oninput = () => render();
 
 
-// Normalize the JSON feed.
+// Accept the new readable JSON tree as well as older feeds.
+//
+// Translate display-title branches back to their original
+// data identifiers internally for sorting and team filtering.
 
 function normalizeFeed(json) {
 
     if (!json.rawData) {
-
         return json;
-
     }
+
+    const groups = [
+        'skaters',
+        'defensemen',
+        'goalies',
+        'teams'
+    ];
+
+    const names = json.treeNames;
+
+    if (
+        names?.categories &&
+        names?.reports &&
+        names?.statistics
+    ) {
+
+        const rankings = Object.fromEntries(
+
+            groups.map(g => {
+
+                const incoming =
+                    json[names.categories[g]] ?? {};
+
+                const statKeys = new Map(
+
+                    Object.entries(
+                        names.statistics[g] ?? {}
+                    ).map(
+                        ([key, title]) => [title, key]
+                    )
+                );
+
+                const reports = Object.fromEntries(
+
+                    Object.entries(
+                        names.reports[g] ?? {}
+                    ).map(([key, title]) => {
+
+                        const stats = incoming[title];
+
+                        if (stats === null) {
+                            return [key, null];
+                        }
+
+                        return [
+
+                            key,
+
+                            Object.fromEntries(
+
+                                Object.entries(
+                                    stats ?? {}
+                                ).map(
+                                    ([name, rows]) => [
+                                        statKeys.get(name) ?? name,
+                                        rows
+                                    ]
+                                )
+                            )
+                        ];
+                    })
+                );
+
+                return [g, reports];
+            })
+        );
+
+        return {
+            ...json,
+            ...json.rawData,
+            rankings
+        };
+    }
+
+
+    // Backward compatibility with previously published feeds.
 
     const rankings = Object.fromEntries(
 
-        [
-
-            'skaters',
-
-            'defensemen',
-
-            'goalies',
-
-            'teams'
-
-        ].map(g => [
-
-            g,
-
-            json[g] ?? {}
-
-        ])
-
+        groups.map(
+            g => [g, json[g] ?? {}]
+        )
     );
 
     return {
-
         ...json,
-
         ...json.rawData,
-
         rankings
-
     };
-
 }
 
 
-// Load the data.
+// Load the JSON feed.
 
-fetch(url, {
+fetch(url, {cache: 'no-store'})
 
-    cache: 'no-store'
+    .then(r => {
 
-})
-
-.then(response => {
-
-    if (!response.ok) {
-
-        throw new Error(
-
-            'HTTP ' + response.status
-
-        );
-
-    }
-
-    return response.json();
-
-})
-
-.then(json => {
-
-    json = normalizeFeed(json);
-
-    if (
-
-        !json.skaters
-
-        || !json.goalies
-
-        || !json.teams
-
-    ) {
-
-        throw new Error(
-
-            'Unexpected feed format'
-
-        );
-
-    }
-
-    data = json;
-
-    for (const g of [
-
-        'skaters',
-
-        'goalies',
-
-        'teams'
-
-    ]) {
-
-        summaryLookups[g] = new Map(
-
-            (data[g]?.summary ?? []).map(row => [
-
-                row.playerId ?? row.teamId,
-
-                row
-
-            ])
-
-        );
-
-    }
-
-    for (const report of [
-
-        'bios',
-
-        'summary'
-
-    ]) {
-
-        for (const row of data.skaters[report] ?? []) {
-
-            if (
-
-                row.playerId != null
-
-                && row.positionCode
-
-            ) {
-
-                positions.set(
-
-                    row.playerId,
-
-                    row.positionCode
-
-                );
-
-            }
-
+        if (!r.ok) {
+            throw new Error('HTTP ' + r.status);
         }
 
-    }
+        return r.json();
+    })
 
-    updateMeta();
+    .then(json => {
 
-    setGroup('skaters');
+        json = normalizeFeed(json);
 
-})
+        if (
+            !json.skaters ||
+            !json.goalies ||
+            !json.teams
+        ) {
+            throw new Error('Unexpected feed format');
+        }
 
-.catch(error => {
+        data = json;
 
-    $('status').textContent = 'Feed unavailable';
+        for (const g of [
+            'skaters',
+            'goalies',
+            'teams'
+        ]) {
 
-    $('status').className = 'pill warn';
+            summaryLookups[g] = new Map(
 
-    warn(
+                (data[g]?.summary ?? []).map(
 
-        'Could not load nhl-stats.json ('
+                    row => [
+                        row.playerId ?? row.teamId,
+                        row
+                    ]
+                )
+            );
+        }
 
-        + error.message
+        for (const report of [
+            'bios',
+            'summary'
+        ]) {
 
-        + '). Run the GitHub Actions workflow '
+            for (const row of data.skaters[report] ?? []) {
 
-        + 'and check its logs.'
+                if (
+                    row.playerId != null &&
+                    row.positionCode
+                ) {
 
-    );
+                    positions.set(
+                        row.playerId,
+                        row.positionCode
+                    );
+                }
+            }
+        }
 
-    $('leaderboards').replaceChildren(
+        updateMeta();
 
-        el(
+        setGroup('skaters');
 
-            'div',
+    })
 
-            'empty-leaders',
+    .catch(error => {
 
-            'No feed available.'
+        $('status').textContent = 'Feed unavailable';
 
-        )
+        $('status').className = 'pill warn';
 
-    );
+        warn(
+            'Could not load nhl-stats.json (' +
+            error.message +
+            '). Run the GitHub Actions workflow and check its logs.'
+        );
 
-});
+        $('leaderboards').replaceChildren(
+            el(
+                'div',
+                'empty-leaders',
+                'No feed available.'
+            )
+        );
+    });
 
 </script>
 
